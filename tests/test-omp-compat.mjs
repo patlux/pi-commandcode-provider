@@ -60,6 +60,7 @@ let lastRequestHeaders = {}
 // When true the mock Provider API answers 403 upgrade_required so the
 // transport must report denial without retrying /alpha/generate.
 let providerUpgradeRequired = false
+let modelNotInPlan = false
 
 // OMP >= 18.13 compresses skill descriptions into routing hints before the
 // first turn by calling the configured model with user messages only. Agent
@@ -137,9 +138,19 @@ const server = createServer((req, res) => {
       // The entitlement denial is exercised by agent requests only: a pre-pass
       // failing with 403 would abort the compression instead of the turn under
       // test, so pre-passes keep the ordinary mock response.
-      if (providerUpgradeRequired && !skillDescriptionRequest) {
+      if ((providerUpgradeRequired || modelNotInPlan) && !skillDescriptionRequest) {
         res.writeHead(403, { "Content-Type": "application/json; charset=utf-8" })
-        res.end(JSON.stringify({ error: { code: "upgrade_required" } }))
+        res.end(
+          JSON.stringify({
+            error: modelNotInPlan
+              ? {
+                  code: "FORBIDDEN",
+                  type: "permission_error",
+                  message: "MODEL_NOT_IN_PLAN: mock unavailable model",
+                }
+              : { code: "upgrade_required", type: "permission_error" },
+          }),
+        )
         return
       }
 
@@ -456,6 +467,16 @@ try {
   assert.equal(generateRequestCount, 0)
   assert.equal(requestBodies[0]?.params, undefined)
   providerUpgradeRequired = false
+
+  console.log("[omp-compat] model-specific plan refusal is explained without another request")
+  requestCount = 0
+  modelNotInPlan = true
+  const planDenied = await runOmp([...chatArgs, "--no-title"])
+  modelNotInPlan = false
+  assert.match(planDenied.stdout + planDenied.stderr, /current plan \(403 MODEL_NOT_IN_PLAN\)/)
+  assert.doesNotMatch(planDenied.stdout + planDenied.stderr, /mock unavailable model|mock-omp-ok/)
+  assert.equal(requestCount, 1)
+  assert.equal(generateRequestCount, 0)
 
   console.log("[omp-compat] developer advisory reaches the Provider API request body")
   requestCount = 0

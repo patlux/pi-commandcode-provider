@@ -12,6 +12,9 @@ export type CommandCodeTransport = "unknown" | "provider"
 const PROVIDER_ACCESS_REQUIRED =
   "Command Code Provider API access is required (403 upgrade_required). The Go plan does not include API use. Use a plan with documented Provider API access and retry. If you changed accounts, sign in again. See https://commandcode.ai/docs/provider."
 
+const MODEL_NOT_IN_PLAN =
+  "Command Code refused this model for the current plan (403 MODEL_NOT_IN_PLAN). Select a model included in your plan or check your model access in Command Code. This is a model-specific refusal, not a sign-in failure."
+
 interface TransportDependencies<
   TModel extends ModelLike,
   TContext extends ContextLike,
@@ -29,16 +32,25 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value)
 }
 
-async function isUpgradeRequired(response: Response): Promise<boolean> {
-  if (response.status !== 403) return false
+async function providerDenialMessage(response: Response): Promise<string | undefined> {
+  if (response.status !== 403) return undefined
   try {
     const body: unknown = await response.clone().json()
-    if (!isRecord(body)) return false
+    if (!isRecord(body)) return undefined
     const error = isRecord(body.error) ? body.error : body
-    return error.code === "upgrade_required"
+    if (error.code === "upgrade_required") return PROVIDER_ACCESS_REQUIRED
+    if (
+      error.code === "FORBIDDEN" &&
+      error.type === "permission_error" &&
+      typeof error.message === "string" &&
+      error.message.startsWith("MODEL_NOT_IN_PLAN:")
+    ) {
+      return MODEL_NOT_IN_PLAN
+    }
   } catch {
-    return false
+    // Unrecognized or unreadable response bodies stay on the host error path.
   }
+  return undefined
 }
 
 export function createCommandCodeTransportRouter<
@@ -65,14 +77,14 @@ export function createCommandCodeTransportRouter<
       const requestGeneration = ++generation
       transport = "unknown"
       const output = deps.createStream()
-      let upgradeRequired = false
+      let denialMessage: string | undefined
       let terminal = false
       const fetchImpl = options?.fetch ?? fetch
       const providerOptions: StreamOptions<TModel, TReasoning> = {
         ...options,
         fetch: async (input, init) => {
           const response = await fetchImpl(input, init)
-          if (await isUpgradeRequired(response)) upgradeRequired = true
+          denialMessage ??= await providerDenialMessage(response)
           return response
         },
         // Keep onResponse intact: diagnostics must observe denied HTTP status.
@@ -80,7 +92,7 @@ export function createCommandCodeTransportRouter<
       const run = async () => {
         try {
           for await (const event of deps.streamProvider(model, context, providerOptions)) {
-            if (upgradeRequired) continue
+            if (denialMessage) continue
             if (event.type === "done") {
               terminal = true
               if (generation === requestGeneration) transport = "provider"
@@ -101,19 +113,17 @@ export function createCommandCodeTransportRouter<
         } catch (error) {
           // Hosts may emit an error event or reject the iterator after a 403.
           // Only the inspected entitlement response gets the static message.
-          if (!upgradeRequired) throw error
+          if (!denialMessage) throw error
         }
-        if (upgradeRequired) throw new Error(PROVIDER_ACCESS_REQUIRED)
+        if (denialMessage) throw new Error(denialMessage)
       }
       run()
         .catch((error: unknown) => {
           if (terminal) return
           const reason = options?.signal?.aborted ? "aborted" : "error"
-          let message = PROVIDER_ACCESS_REQUIRED
-          if (!upgradeRequired) {
-            const detail = error instanceof Error ? error.message : String(error)
-            message = redactCommandCodeErrorText(detail)
-          }
+          const message =
+            denialMessage ??
+            redactCommandCodeErrorText(error instanceof Error ? error.message : String(error))
           output.push({
             type: "error",
             reason,

@@ -13,6 +13,8 @@ This extension requires [Provider API access](https://commandcode.ai/docs/provid
 
 A `403 upgrade_required` stops with an actionable error; the extension never retries the prompt on the internal `/alpha/generate` endpoint. There is no switch to restore that fallback. Endpoint overrides select a supported Provider API wire, not a way around plan restrictions.
 
+The public model catalog does not indicate which models your account can use. If a model returns `403 MODEL_NOT_IN_PLAN`, select a model included in your plan or check your model access in Command Code. The extension does not remove the model from the picker based on that response.
+
 If you previously used the Go fallback, use the official Command Code CLI within its supported plan, or an account with Provider API entitlement. After an entitlement change, retry a small request; if you changed accounts, run `/login` again and reload the host. Existing credentials, sessions and persisted endpoint choices are not deleted or migrated.
 
 The Provider API-only rule here applies to **inference**. Authentication/key validation and read-only account/quota reporting still use internal account endpoints; they do not generate text or grant missing API access. These are not claimed to be documented Provider API routes. See the quota limitations below.
