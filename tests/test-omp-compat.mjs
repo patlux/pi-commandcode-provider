@@ -472,7 +472,6 @@ try {
       "say mock token",
       "--model",
       `commandcode/${TEST_MODEL}`,
-      "--no-tools",
       "--no-title",
     ],
     30_000,
