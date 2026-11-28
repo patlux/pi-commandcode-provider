@@ -10,6 +10,14 @@ import type {
 } from "../src/types.ts"
 import { collectEvents, createTestEventStream, makeContext, makeModel } from "./helpers.ts"
 
+const MODEL_NOT_IN_PLAN_BODY = JSON.stringify({
+  error: {
+    message: "MODEL_NOT_IN_PLAN: raw-private-provider-error",
+    type: "permission_error",
+    code: "FORBIDDEN",
+  },
+})
+
 const PROVIDER_ACCESS_REQUIRED =
   "Command Code Provider API access is required (403 upgrade_required). The Go plan does not include API use. Use a plan with documented Provider API access and retry. If you changed accounts, sign in again. See https://commandcode.ai/docs/provider."
 
@@ -146,8 +154,75 @@ describe("Command Code Provider API entitlement", () => {
     })
   }
 
+  for (const rejects of [false, true]) {
+    it(`explains a model-specific denial and does not cache it (iterator rejects=${rejects})`, async () => {
+      const statuses: number[] = []
+      let requests = 0
+      const router = providerOnlyRouter({
+        createStream: createTestEventStream,
+        streamProvider: (model, _context, options) => {
+          const stream = createTestEventStream()
+          stream[Symbol.asyncIterator] = async function* () {
+            const response = await (options?.fetch ?? fetch)("https://provider.test", {})
+            await options?.onResponse?.({ status: response.status, headers: {} }, model)
+            if (!response.ok) {
+              assert.equal(await response.text(), MODEL_NOT_IN_PLAN_BODY)
+              if (rejects) throw new Error("raw-private-provider-error")
+              const done = (await collectEvents(completedStream("mock"))).at(-1)
+              assert.ok(done?.type === "done")
+              yield {
+                type: "error",
+                reason: "error",
+                error: {
+                  ...done.message,
+                  stopReason: "error",
+                  errorMessage: "raw-private-provider-error",
+                },
+              }
+            } else {
+              yield* completedStream("provider accepted")
+            }
+          }
+          return stream
+        },
+      })
+      const model = makeModel()
+      const options: StreamOptions = {
+        apiKey: "same-key",
+        onResponse: async ({ status }) => {
+          statuses.push(status)
+        },
+        fetch: async () =>
+          ++requests === 1
+            ? new Response(MODEL_NOT_IN_PLAN_BODY, { status: 403 })
+            : new Response("ok"),
+      }
+      const denied = await collectEvents(router.stream(model, makeContext(), options))
+      assert.equal(denied.length, 1)
+      const event = denied[0]
+      assert.ok(event?.type === "error")
+      assert.equal(event.error.model, model.id)
+      assert.match(event.error.errorMessage ?? "", /current plan \(403 MODEL_NOT_IN_PLAN\)/)
+      assert.doesNotMatch(event.error.errorMessage ?? "", /raw-private-provider-error|Go plan/)
+      assert.equal(router.getTransport(), "unknown")
+      const accepted = await collectEvents(router.stream(model, makeContext(), options))
+      assert.equal(accepted.at(-1)?.type, "done")
+      assert.deepEqual(statuses, [403, 200])
+      assert.equal(requests, 2)
+    })
+  }
+
   it("does not rewrite unrelated errors or malformed entitlement responses", async () => {
     for (const [status, body] of [
+      [401, MODEL_NOT_IN_PLAN_BODY],
+      [
+        403,
+        '{"error":{"message":"Authentication failed. Please check your credentials.","type":"permission_error","code":"FORBIDDEN"}}',
+      ],
+      [
+        403,
+        '{"error":{"message":"Unexpected text MODEL_NOT_IN_PLAN: not a prefix","type":"permission_error","code":"FORBIDDEN"}}',
+      ],
       [401, '{"error":{"code":"upgrade_required"}}'],
       [403, '{"error":{"code":"permission_denied"}}'],
       [403, "invalid JSON"],

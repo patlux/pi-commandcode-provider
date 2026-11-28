@@ -76,6 +76,7 @@ let lastRequestHeaders = {}
 // When true the Provider API answers 403 upgrade_required, as it does for
 // plans without Provider API access, which must never retry /alpha/generate.
 let providerUpgradeRequired = false
+let modelNotInPlan = false
 let overflowMode = false
 let overflowRequestCount = 0
 let modelsDelayMs = 0
@@ -321,9 +322,19 @@ const server = createServer((req, res) => {
       lastRequestBody = undefined
     }
 
-    if (providerUpgradeRequired && !isGenerateRequest) {
+    if ((providerUpgradeRequired || modelNotInPlan) && !isGenerateRequest) {
       res.writeHead(403, { "Content-Type": "application/json; charset=utf-8" })
-      res.end(JSON.stringify({ error: { code: "upgrade_required", type: "permission_error" } }))
+      res.end(
+        JSON.stringify({
+          error: modelNotInPlan
+            ? {
+                code: "FORBIDDEN",
+                type: "permission_error",
+                message: "MODEL_NOT_IN_PLAN: mock unavailable model",
+              }
+            : { code: "upgrade_required", type: "permission_error" },
+        }),
+      )
       return
     }
 
@@ -1461,6 +1472,16 @@ export default async function (pi) {
     "--model",
     TEST_MODEL,
   ]
+  console.log("[pi-local] model-specific plan refusal is explained without another request")
+  requestCount = 0
+  modelNotInPlan = true
+  const planDenied = await runPi(authArgs, 30_000)
+  modelNotInPlan = false
+  assert.match(planDenied.stdout + planDenied.stderr, /current plan \(403 MODEL_NOT_IN_PLAN\)/)
+  assert.doesNotMatch(planDenied.stdout + planDenied.stderr, /mock unavailable model|mock-pi-ok/)
+  assert.equal(requestCount, 1)
+  assert.equal(generateRequestCount, 0)
+
   const noEnvKey = { COMMAND_CODE_API_KEY: undefined, COMMANDCODE_API_KEY: undefined }
   const authPath = join(agentDir, "auth.json")
 
