@@ -1,8 +1,15 @@
 # Changelog
 
-## Unreleased
+## 0.8.8 - 2026-11-28
 
-- Refresh capabilities to `command-code@1.93.2`: Gemini 4 Neon and Inkling 2 Mini gain image input, reasoning and selectable efforts. Add Inkling 2 Mini display pricing ($0.075 input / $0.30 output / $0.015 cache read per million tokens, no published cache-write rate) and remove pricing and capabilities for the retired Inkling 2 Small free model. The Provider API still advertises 105 models; existing prices and endpoint routing rules are unchanged.
+- Explain `403 MODEL_NOT_IN_PLAN` as a refusal for the selected model on the current subscription, not a sign-in failure. The model picker is unchanged; the public catalog does not describe per-account access. ([#233](https://github.com/patlux/pi-commandcode-provider/issues/233), [#234](https://github.com/patlux/pi-commandcode-provider/pull/234))
+- Refresh the capability snapshot to `command-code@1.93.5`. Gemini 4 Neon and Inkling 2 Mini gain image input, reasoning and selectable efforts. Add Inkling 2 Mini display pricing ($0.075 input / $0.30 output / $0.015 cache read per million tokens, no published cache-write rate) and remove pricing and capabilities for the retired Inkling 2 Small free model. The Provider API still advertises 105 models; other prices and endpoint routing rules are unchanged. ([#231](https://github.com/patlux/pi-commandcode-provider/pull/231), [#232](https://github.com/patlux/pi-commandcode-provider/pull/232))
+- Keep the Oh My Pi compatibility test working with current CLI versions that reject `--no-tools` when loading extensions. There is no runtime change for this test fix. ([#232](https://github.com/patlux/pi-commandcode-provider/pull/232))
+
+### Contributors
+
+- @JaimeGonzalezVallejo — reported the model-specific plan refusal and supplied comparative request results. ([#233](https://github.com/patlux/pi-commandcode-provider/issues/233))
+- @pierreraby — verified catalog and pricing changes, implemented the diagnostic and tests, and prepared this release.
 
 ## 0.8.7 - 2026-11-20
 
