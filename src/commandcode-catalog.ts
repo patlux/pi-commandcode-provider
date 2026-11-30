@@ -1,4 +1,4 @@
-export const COMMAND_CODE_CLI_VERSION = "1.93.5"
+export const COMMAND_CODE_CLI_VERSION = "1.93.6"
 
 export type CommandCodeInputType = "text" | "image"
 export type CommandCodeReasoningEffort =
@@ -11,7 +11,7 @@ export type CommandCodeReasoningEffort =
   | "max"
 
 /**
- * Generated from command-code@1.93.5 by `npm run sync:commandcode-catalog`.
+ * Generated from command-code@1.93.6 by `npm run sync:commandcode-catalog`.
  * Do not edit manually.
  */
 export const MODEL_INPUT_MODALITIES: Readonly<Record<string, readonly CommandCodeInputType[]>> = {
@@ -85,7 +85,7 @@ export const MODEL_INPUT_MODALITIES: Readonly<Record<string, readonly CommandCod
   "Qwen/Qwen4-Max": ["text", "image"],
   "sakana/fugu-ultra": ["text", "image"],
   "stepfun/Step-3.7-Flash": ["text", "image"],
-  "stepfun/Step-5-Preview": ["text", "image"],
+  "stepfun/Step-5": ["text", "image"],
   "tencent/hy4": ["text", "image"],
   "tencent/hy4-flash": ["text", "image"],
   "thinkingmachines/inkling": ["text", "image"],
@@ -181,7 +181,7 @@ export const MODEL_REASONING: Readonly<Record<string, true>> = {
   "stealth/glyph-cluster:free": true,
   "stepfun/Step-3.5-Flash": true,
   "stepfun/Step-3.7-Flash": true,
-  "stepfun/Step-5-Preview": true,
+  "stepfun/Step-5": true,
   "tencent/hy3-paid": true,
   "tencent/hy4": true,
   "tencent/hy4-flash": true,
@@ -265,7 +265,7 @@ export const MODEL_EFFORTS: Readonly<Record<string, readonly CommandCodeReasonin
   "Qwen/Qwen4-Max": ["off", "low", "high", "xhigh"],
   "sakana/fugu-ultra": ["high", "xhigh"],
   "stealth/glyph-cluster:free": ["low", "medium", "high", "xhigh"],
-  "stepfun/Step-5-Preview": ["low", "medium", "high"],
+  "stepfun/Step-5": ["low", "medium", "high", "xhigh", "max"],
   "tencent/hy4": ["low", "medium", "high"],
   "tencent/hy4-flash": ["off", "high"],
   "tencent/hy4-preview": ["low", "medium", "high"],
