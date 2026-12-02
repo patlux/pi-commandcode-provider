@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add verified display pricing for `zai-org/GLM-5.4`: $1.40 input, $4.40 output, and $0.26 cache read per million tokens, with no published cache-write rate.
 - Refresh the capability snapshot to `command-code@1.93.6`. Add verified display pricing for Ergo 1.0 and Step 5, remove the retired Step 5 Preview entry, and verify pricing for all 106 advertised models. Endpoint routing is unchanged. ([#236](https://github.com/patlux/pi-commandcode-provider/pull/236))
 
 ## 0.8.8 - 2026-11-28

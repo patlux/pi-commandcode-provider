@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-02T05:04:04.511Z",
+  "fetchedAt": "2026-12-02T05:32:34.392Z",
   "source": "https://api.commandcode.ai/provider/v1/models",
   "modelIds": [
     "amazon/ergo-1.0",
@@ -42,6 +42,7 @@
     "moonshotai/Kimi-K2.5",
     "z-ai/glm-5.3-flash",
     "z-ai/glm-5.3-flashx",
+    "zai-org/GLM-5.4",
     "zai-org/GLM-5.3",
     "zai-org/GLM-5.2",
     "zai-org/GLM-5.2-Fast",
