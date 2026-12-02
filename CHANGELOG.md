@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Refresh the capability snapshot to `command-code@1.93.6`. Add verified display pricing for Ergo 1.0 and Step 5, remove the retired Step 5 Preview entry, and verify pricing for all 106 advertised models. Endpoint routing is unchanged. ([#236](https://github.com/patlux/pi-commandcode-provider/pull/236))
+
 ## 0.8.8 - 2026-11-28
 
 - Explain `403 MODEL_NOT_IN_PLAN` as a refusal for the selected model on the current subscription, not a sign-in failure. The model picker is unchanged; the public catalog does not describe per-account access. ([#233](https://github.com/patlux/pi-commandcode-provider/issues/233), [#234](https://github.com/patlux/pi-commandcode-provider/pull/234))
