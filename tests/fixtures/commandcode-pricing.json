@@ -1,5 +1,5 @@
 {
-  "verifiedAt": "2026-11-23",
+  "verifiedAt": "2026-12-02",
   "source": "https://commandcode.ai/docs/resources/pricing-limits",
   "tierPolicy": "Use request-wide input tiers; the highest threshold exceeded by input plus cache tokens applies to the full request.",
   "tiers": {
@@ -26,6 +26,7 @@
   "costs": {
     "recursive/flint-v1.0:free": [0, 0, 0, 0],
     "stealth/glyph-cluster:free": [0, 0, 0, 0],
+    "amazon/ergo-1.0": [1, 3, 0.03, 1.25],
     "inclusionai/ling-3.1-flash-1019": [0.3, 0.9, 0.06, 0],
     "ornith/ornith-1.5-122b": [0.16, 0.64, 0.02, 0],
     "inclusionai/ling-3.1-flash": [0.3, 0.9, 0.06, 0],
@@ -71,7 +72,7 @@
     "Qwen/Qwen3.6-Max-Preview": [1.3, 7.8, 0.26, 1.63],
     "Qwen/Qwen3.6-Plus": [0.5, 3, 0.1, 0],
     "meituan/LongCat-2.0": [0.3, 1.2, 0.006, 0],
-    "stepfun/Step-5-Preview": [1, 2.7, 0.05, 0],
+    "stepfun/Step-5": [1, 2.7, 0.1, 0],
     "stepfun/Step-3.7-Flash": [0.2, 1.15, 0.04, 0],
     "stepfun/Step-3.5-Flash": [0.09, 0.3, 0.02, 0],
     "xiaomi/mimo-v2.6-pro": [0.435, 0.87, 0.0036, 0],

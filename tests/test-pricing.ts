@@ -481,9 +481,15 @@ describe("MODEL_COSTS pricing overlay", () => {
     assert.equal(MODEL_COSTS["stealth/cat-jam:free"], undefined)
   })
 
+  it("uses the official Ergo 1.0 and Step 5 rates and removes Step 5 Preview", () => {
+    assertCost("amazon/ergo-1.0", { input: 1, output: 3, cacheRead: 0.03, cacheWrite: 1.25 })
+    assertCost("stepfun/Step-5", { input: 1, output: 2.7, cacheRead: 0.1, cacheWrite: 0 })
+    assert.equal(MODEL_COSTS["stepfun/Step-5-Preview"], undefined)
+  })
+
   it("tracks pricing provenance", () => {
     assert.equal(PRICING_SOURCE_URL, "https://commandcode.ai/docs/resources/pricing-limits")
-    assert.equal(PRICING_LAST_VERIFIED, "2026-11-23")
+    assert.equal(PRICING_LAST_VERIFIED, "2026-12-02")
   })
 
   it("fails once temporary pricing needs review", () => {

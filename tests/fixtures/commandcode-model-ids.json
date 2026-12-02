@@ -1,7 +1,8 @@
 {
-  "fetchedAt": "2026-11-23T18:59:57.466Z",
+  "fetchedAt": "2026-12-02T05:04:04.511Z",
   "source": "https://api.commandcode.ai/provider/v1/models",
   "modelIds": [
+    "amazon/ergo-1.0",
     "claude-sonnet-5-5",
     "claude-sonnet-5",
     "claude-sonnet-4-6",
@@ -67,7 +68,7 @@
     "Qwen/Qwen3.6-Max-Preview",
     "Qwen/Qwen3.6-Plus",
     "meituan/LongCat-2.0",
-    "stepfun/Step-5-Preview",
+    "stepfun/Step-5",
     "stepfun/Step-3.7-Flash",
     "stepfun/Step-3.5-Flash",
     "tencent/hy3-paid",
