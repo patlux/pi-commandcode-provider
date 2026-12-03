@@ -1,4 +1,4 @@
-export const COMMAND_CODE_CLI_VERSION = "1.93.6"
+export const COMMAND_CODE_CLI_VERSION = "1.94.0"
 
 export type CommandCodeInputType = "text" | "image"
 export type CommandCodeReasoningEffort =
@@ -11,7 +11,7 @@ export type CommandCodeReasoningEffort =
   | "max"
 
 /**
- * Generated from command-code@1.93.6 by `npm run sync:commandcode-catalog`.
+ * Generated from command-code@1.94.0 by `npm run sync:commandcode-catalog`.
  * Do not edit manually.
  */
 export const MODEL_INPUT_MODALITIES: Readonly<Record<string, readonly CommandCodeInputType[]>> = {
@@ -99,9 +99,11 @@ export const MODEL_INPUT_MODALITIES: Readonly<Record<string, readonly CommandCod
   "xiaomi/mimo-v2.6-pro-ultraspeed": ["text", "image"],
   "z-ai/glm-5.3-flash": ["text", "image"],
   "z-ai/glm-5.3-flashx": ["text", "image"],
+  "zai-org/GLM-5.4": ["text", "image"],
 }
 
 export const MODEL_REASONING: Readonly<Record<string, true>> = {
+  "amazon/ergo-1.0": true,
   "claude-fable-5": true,
   "claude-fable-5-1": true,
   "claude-fable-5-2": true,
@@ -196,9 +198,11 @@ export const MODEL_REASONING: Readonly<Record<string, true>> = {
   "z-ai/glm-5.3-flashx": true,
   "zai-org/GLM-5.2": true,
   "zai-org/GLM-5.3": true,
+  "zai-org/GLM-5.4": true,
 }
 
 export const MODEL_EFFORTS: Readonly<Record<string, readonly CommandCodeReasoningEffort[]>> = {
+  "amazon/ergo-1.0": ["low", "medium", "high", "xhigh", "max"],
   "claude-fable-5": ["low", "medium", "high", "xhigh", "max"],
   "claude-fable-5-1": ["low", "medium", "high", "xhigh", "max"],
   "claude-fable-5-2": ["low", "medium", "high", "xhigh", "max"],
@@ -277,9 +281,11 @@ export const MODEL_EFFORTS: Readonly<Record<string, readonly CommandCodeReasonin
   "z-ai/glm-5.3-flashx": ["low", "high", "max"],
   "zai-org/GLM-5.2": ["high", "max"],
   "zai-org/GLM-5.3": ["low", "high", "max"],
+  "zai-org/GLM-5.4": ["low", "high", "max"],
 }
 
 export const MODEL_MAX_OUTPUT_TOKENS: Readonly<Record<string, number>> = {
+  "amazon/ergo-1.0": 131_072,
   "inclusionai/ling-3.1-flash": 32_768,
   "inclusionai/ling-3.1-flash-1019": 262_144,
   "mistral/mistral-large-4": 262_144,
@@ -289,4 +295,5 @@ export const MODEL_MAX_OUTPUT_TOKENS: Readonly<Record<string, number>> = {
   "stealth/glyph-cluster:free": 256_000,
   "z-ai/glm-5.3-flash": 131_072,
   "z-ai/glm-5.3-flashx": 131_072,
+  "zai-org/GLM-5.4": 128_000,
 }

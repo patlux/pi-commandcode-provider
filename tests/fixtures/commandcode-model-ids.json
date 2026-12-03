@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-02T05:32:34.392Z",
+  "fetchedAt": "2026-12-03T14:20:15.765Z",
   "source": "https://api.commandcode.ai/provider/v1/models",
   "modelIds": [
     "amazon/ergo-1.0",
@@ -48,6 +48,7 @@
     "zai-org/GLM-5.2-Fast",
     "zai-org/GLM-5.1",
     "zai-org/GLM-5",
+    "minimax/minimax-m4",
     "minimax/minimax-m3.1-flash",
     "MiniMaxAI/MiniMax-M3",
     "MiniMaxAI/MiniMax-M2.7",
