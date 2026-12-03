@@ -1,10 +1,14 @@
 # Changelog
 
-## Unreleased
+## 0.8.9 - 2026-12-03
 
-- Refresh the capability snapshot to `command-code@1.94.0` with new metadata for Ergo 1.0 and GLM-5.4. Add verified display pricing for MiniMax M4 ($0.80 input, $3.10 output, $0.05 cache read per million tokens, with no published cache-write rate). ([#238](https://github.com/patlux/pi-commandcode-provider/pull/238))
-- Add verified display pricing for `zai-org/GLM-5.4`: $1.40 input, $4.40 output, and $0.26 cache read per million tokens, with no published cache-write rate.
-- Refresh the capability snapshot to `command-code@1.93.6`. Add verified display pricing for Ergo 1.0 and Step 5, remove the retired Step 5 Preview entry, and verify pricing for all 106 advertised models. Endpoint routing is unchanged. ([#236](https://github.com/patlux/pi-commandcode-provider/pull/236))
+- Refresh the capability snapshot to `command-code@1.94.0`. GLM-5.4 gains image input and reasoning controls, Ergo 1.0 gains reasoning controls, and both gain explicit output limits. Step 5 replaces Step 5 Preview. Endpoint routing is unchanged. ([#236](https://github.com/patlux/pi-commandcode-provider/pull/236), [#238](https://github.com/patlux/pi-commandcode-provider/pull/238))
+- Add verified display pricing for Ergo 1.0, Step 5, GLM-5.4, and MiniMax M4. The pricing snapshot covers all 108 models advertised at verification. ([#236](https://github.com/patlux/pi-commandcode-provider/pull/236), [#237](https://github.com/patlux/pi-commandcode-provider/pull/237), [#238](https://github.com/patlux/pi-commandcode-provider/pull/238))
+- Clarify that costs shown in Pi are estimates based on public rates. Check Command Code Studio for the amount actually charged.
+
+### Contributors
+
+- @pierreraby — verified catalog metadata and pricing, updated the documentation, and prepared this release.
 
 ## 0.8.8 - 2026-11-28
 
