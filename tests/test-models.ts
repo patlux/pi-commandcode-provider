@@ -223,14 +223,14 @@ describe("commandCodeModelsFromApiResponse()", () => {
       efforts: ["off", "high"],
     },
     {
-      id: "recursive/flint-v1.0:free",
-      name: "Flint",
+      id: "recursive/flint-v1.1:free",
+      name: "Flint 1.1",
       contextLength: 262_144,
       input: ["text"],
       efforts: undefined,
     },
   ]) {
-    it(`advertises the command-code@1.89.2 capabilities and API routing for ${id}`, () => {
+    it(`advertises the reviewed CLI capabilities and API routing for ${id}`, () => {
       assert.deepEqual(inputModalitiesForModel(id), input)
       assert.equal(MODEL_REASONING[id], true)
       assert.deepEqual(MODEL_EFFORTS[id], efforts)

@@ -324,9 +324,9 @@ describe("pricing page id matching", () => {
       "tencent/hy4-flash",
       "hy4-flash",
     ])
-    assert.deepEqual(pricingPageIdCandidates("recursive/flint-v1.0:free"), [
-      "recursive/flint-v1.0:free",
-      "flint-v1.0:free",
+    assert.deepEqual(pricingPageIdCandidates("recursive/flint-v1.1:free"), [
+      "recursive/flint-v1.1:free",
+      "flint-v1.1:free",
     ])
     assert.deepEqual(pricingPageIdCandidates("tencent/hy4-preview"), [
       "tencent/hy4-preview",
@@ -936,12 +936,48 @@ describe("runner and report", () => {
     assert.match(stderr, /Usage/)
   })
 
+  it("retains the Ergo estimate only when the public row omits cache-write pricing", async () => {
+    const modelId = "amazon/ergo-1.0"
+    const verify = async (rate?: number, input = 1, id = modelId) => {
+      const { impl } = fakeFetch({
+        models: modelsBody([id]),
+        page: pageWithRows([
+          {
+            id: id.split("/").at(-1),
+            tiers: [{ rates: { input, output: 3, cacheRead: 0.03, cacheWrite: rate } }],
+          },
+        ]),
+      })
+      return captureCli(impl, { localCosts: { [id]: cost(1, 3, 0.03, 1.25) } })
+    }
+
+    const omitted = await verify()
+    assert.equal(omitted.code, 0)
+    assert.match(omitted.stdout, /Retained cache-write estimates/)
+    assert.match(omitted.stdout, /\$1\.25\/MTok.*current page omits/)
+
+    const explicitSame = await verify(1.25)
+    assert.equal(explicitSame.code, 0)
+    assert.doesNotMatch(explicitSame.stdout, /Retained cache-write estimates/)
+
+    for (const drift of [
+      await verify(0),
+      await verify(1.5),
+      await verify(undefined, 2),
+      await verify(undefined, 1, "another/model"),
+    ]) {
+      assert.equal(drift.code, 1)
+      assert.match(drift.stdout, /changed-cost/)
+    }
+  })
+
   it("renders deterministic reports and escapes table cells", () => {
     const result = {
       checkedModelCount: 1,
       issues: [{ kind: "changed-cost" as const, modelId: "m", detail: "a|b\nc\\|d\\" }],
       unusedPageIds: [],
       deals: [],
+      retainedCacheWriteEstimates: [],
     }
     const report = renderPricingReport(result)
     assert.match(report, /REVIEW REQUIRED/)
@@ -955,6 +991,7 @@ describe("runner and report", () => {
       issues: [],
       unusedPageIds: ["informational"],
       deals: [],
+      retainedCacheWriteEstimates: [],
     })
     assert.match(report, /PASS/)
     assert.match(report, /No pricing drift detected\./)
