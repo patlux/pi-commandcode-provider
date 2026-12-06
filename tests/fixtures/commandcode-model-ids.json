@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-03T14:20:15.765Z",
+  "fetchedAt": "2026-12-06T02:21:16.151Z",
   "source": "https://api.commandcode.ai/provider/v1/models",
   "modelIds": [
     "amazon/ergo-1.0",
@@ -90,7 +90,6 @@
     "thinkingmachines/inkling",
     "thinkingmachines/inkling-small",
     "thinkingmachines/inkling-2-mini",
-    "recursive/flint-v1.0:free",
     "stealth/glyph-cluster:free",
     "inclusionai/ling-3.1-flash",
     "inclusionai/ling-3.1-flash-1019",
@@ -109,6 +108,11 @@
     "gpt-6.2-astra",
     "gpt-6.2-sol",
     "tencent/hy4",
-    "google/gemini-4-neon"
+    "google/gemini-4-neon",
+    "recursive/flint-v1.1:free",
+    "reflection/beam-contributor:free",
+    "stealth/tinsel-alpha:free",
+    "subquadratic/subq-savant-1.4",
+    "thinkingmachines/inkling-2-small"
   ]
 }

@@ -19,6 +19,7 @@ import {
 export interface PricingPageRow {
   id: string
   cost: CommandCodeModelCost
+  singleTierCacheWriteOmitted?: true
   timeOfDay?: {
     offPeak: CommandCodeModelCostRates
     peak: CommandCodeModelCostRates
@@ -50,6 +51,7 @@ export interface PricingCheckResult {
   checkedModelCount: number
   issues: readonly PricingCheckIssue[]
   unusedPageIds: readonly string[]
+  retainedCacheWriteEstimates: readonly { modelId: string; rate: number }[]
   // Promotions are visible even when there is no price drift.
   deals: readonly {
     modelId: string
@@ -204,15 +206,22 @@ function ratesClose(left: CommandCodeModelCostRates, right: CommandCodeModelCost
 function parseTiers(
   value: unknown,
   label: string,
-): { base: CommandCodeModelCostRates; tiers: CommandCodeModelCostTier[] } {
+): {
+  base: CommandCodeModelCostRates
+  tiers: CommandCodeModelCostTier[]
+  singleTierCacheWriteOmitted?: true
+} {
   if (!Array.isArray(value) || value.length === 0) {
     throw new Error(`Expected ${label} to have a non-empty tiers array`)
   }
   const parsed = value.map((tier, index) => {
-    const record = requireRecord(tier, `${label} tier ${index}`)
+    const tierLabel = `${label} tier ${index}`
+    const record = requireRecord(tier, tierLabel)
+    const rates = requireRecord(record.rates, `${tierLabel} rates`)
     return {
       context: record.context,
-      rates: parseRates(record.rates, `${label} tier ${index}`),
+      rates: parseRates(rates, tierLabel),
+      cacheWriteOmitted: rates.cacheWrite === undefined,
     }
   })
 
@@ -223,7 +232,11 @@ function parseTiers(
       if (!match) throw new Error(`Unsupported context band for ${label}: ${String(context)}`)
       requirePositiveBand(match[1]!, `${label} band ${context}`)
     }
-    return { base: parsed[0]!.rates, tiers: [] }
+    return {
+      base: parsed[0]!.rates,
+      tiers: [],
+      ...(parsed[0]!.cacheWriteOmitted ? { singleTierCacheWriteOmitted: true } : {}),
+    }
   }
 
   const upperBounds: number[] = []
@@ -272,7 +285,7 @@ function parseRow(value: unknown, index: number): PricingPageRow {
   const record = requireRecord(value, `pricing row ${index}`)
   const id = requireNonEmptyString(record.id, `pricing row ${index} id`)
   const label = `pricing row ${id}`
-  const { base, tiers } = parseTiers(record.tiers, label)
+  const { base, tiers, singleTierCacheWriteOmitted } = parseTiers(record.tiers, label)
   const cost: CommandCodeModelCost = { ...base, ...(tiers.length > 0 ? { tiers } : {}) }
 
   let timeOfDay: PricingPageRow["timeOfDay"]
@@ -317,7 +330,13 @@ function parseRow(value: unknown, index: number): PricingPageRow {
     }
   }
 
-  return { id, cost, ...(timeOfDay ? { timeOfDay } : {}), ...(deal ? { deal } : {}) }
+  return {
+    id,
+    cost,
+    ...(singleTierCacheWriteOmitted ? { singleTierCacheWriteOmitted } : {}),
+    ...(timeOfDay ? { timeOfDay } : {}),
+    ...(deal ? { deal } : {}),
+  }
 }
 
 /**
@@ -573,6 +592,7 @@ export function checkCommandCodePricing(
   }
 
   const issues: PricingCheckIssue[] = []
+  const retainedCacheWriteEstimates: { modelId: string; rate: number }[] = []
   const deals: {
     modelId: string
     deal: NonNullable<PricingPageRow["deal"]>
@@ -640,7 +660,20 @@ export function checkCommandCodePricing(
 
     if (hasLocal) {
       const local = normalizeLocalCost(localCosts[modelId]!, modelId)
-      const upstream = normalizeCost(pageRow.cost)
+      const published = normalizeCost(pageRow.cost)
+      // Reviewed 2026-12-06: the public page stopped publishing the Ergo cache-write
+      // rate. Retain the last published estimate only for this exact omission; an
+      // explicit zero, a new published rate, or new pricing bands must still be checked.
+      const retainsErgoEstimate =
+        modelId === "amazon/ergo-1.0" &&
+        pageRow.id === "ergo-1.0" &&
+        pageRow.singleTierCacheWriteOmitted === true &&
+        pageRow.timeOfDay === undefined &&
+        pageRow.deal === undefined
+      const upstream = retainsErgoEstimate ? { ...published, cacheWrite: 1.25 } : published
+      if (retainsErgoEstimate && local.cacheWrite === upstream.cacheWrite) {
+        retainedCacheWriteEstimates.push({ modelId, rate: local.cacheWrite })
+      }
       if (!normalizedCostsEqual(local, upstream)) {
         issues.push({
           kind: "changed-cost",
@@ -665,7 +698,13 @@ export function checkCommandCodePricing(
     return 0
   })
 
-  return { checkedModelCount: modelIds.length, issues, unusedPageIds, deals }
+  return {
+    checkedModelCount: modelIds.length,
+    issues,
+    unusedPageIds,
+    retainedCacheWriteEstimates,
+    deals,
+  }
 }
 
 function formatId(value: string): string {
@@ -695,12 +734,27 @@ export function renderPricingReport(result: PricingCheckResult): string {
   ]
 
   if (result.issues.length === 0) {
-    lines.push("No pricing drift detected.", "")
+    lines.push(
+      result.retainedCacheWriteEstimates.length === 0
+        ? "No pricing drift detected."
+        : "No unresolved pricing drift detected; see retained estimates below.",
+      "",
+    )
   } else {
     lines.push("| Kind | Model | Detail |", "| --- | --- | --- |")
     for (const issue of result.issues) {
       lines.push(
         `| ${formatCell(issue.kind)} | ${formatId(issue.modelId)} | ${formatCell(issue.detail)} |`,
+      )
+    }
+    lines.push("")
+  }
+
+  if (result.retainedCacheWriteEstimates.length > 0) {
+    lines.push("## Retained cache-write estimates", "")
+    for (const { modelId, rate } of result.retainedCacheWriteEstimates) {
+      lines.push(
+        `- ${formatId(modelId)}: $${rate}/MTok (last published estimate; the current page omits this rate).`,
       )
     }
     lines.push("")

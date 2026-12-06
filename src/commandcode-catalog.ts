@@ -1,4 +1,4 @@
-export const COMMAND_CODE_CLI_VERSION = "1.94.0"
+export const COMMAND_CODE_CLI_VERSION = "1.95.0"
 
 export type CommandCodeInputType = "text" | "image"
 export type CommandCodeReasoningEffort =
@@ -11,7 +11,7 @@ export type CommandCodeReasoningEffort =
   | "max"
 
 /**
- * Generated from command-code@1.94.0 by `npm run sync:commandcode-catalog`.
+ * Generated from command-code@1.95.0 by `npm run sync:commandcode-catalog`.
  * Do not edit manually.
  */
 export const MODEL_INPUT_MODALITIES: Readonly<Record<string, readonly CommandCodeInputType[]>> = {
@@ -63,6 +63,7 @@ export const MODEL_INPUT_MODALITIES: Readonly<Record<string, readonly CommandCod
   "meta/muse-spark-open": ["text", "image"],
   "meta/muse-wonder-1.0": ["text", "image"],
   "minimax/minimax-m3.1-flash": ["text", "image"],
+  "minimax/minimax-m4": ["text", "image"],
   "MiniMaxAI/MiniMax-M3": ["text", "image"],
   "mistral/mistral-large-4": ["text", "image"],
   "moonshotai/Kimi-K2.5": ["text", "image"],
@@ -86,10 +87,12 @@ export const MODEL_INPUT_MODALITIES: Readonly<Record<string, readonly CommandCod
   "sakana/fugu-ultra": ["text", "image"],
   "stepfun/Step-3.7-Flash": ["text", "image"],
   "stepfun/Step-5": ["text", "image"],
+  "subquadratic/subq-savant-1.4": ["text", "image"],
   "tencent/hy4": ["text", "image"],
   "tencent/hy4-flash": ["text", "image"],
   "thinkingmachines/inkling": ["text", "image"],
   "thinkingmachines/inkling-2-mini": ["text", "image"],
+  "thinkingmachines/inkling-2-small": ["text", "image"],
   "thinkingmachines/inkling-small": ["text", "image"],
   "xai/grok-4.5": ["text", "image"],
   "xai/grok-4.6": ["text", "image"],
@@ -157,6 +160,7 @@ export const MODEL_REASONING: Readonly<Record<string, true>> = {
   "meta/muse-spark-open": true,
   "meta/muse-wonder-1.0": true,
   "minimax/minimax-m3.1-flash": true,
+  "minimax/minimax-m4": true,
   "MiniMaxAI/MiniMax-M3": true,
   "mistral/mistral-large-4": true,
   "moonshotai/Kimi-K2.7-Code": true,
@@ -178,18 +182,21 @@ export const MODEL_REASONING: Readonly<Record<string, true>> = {
   "Qwen/Qwen3.8-Max-Prime": true,
   "Qwen/Qwen3.8-Omni-Flash": true,
   "Qwen/Qwen4-Max": true,
-  "recursive/flint-v1.0:free": true,
+  "recursive/flint-v1.1:free": true,
+  "reflection/beam-contributor:free": true,
   "sakana/fugu-ultra": true,
   "stealth/glyph-cluster:free": true,
   "stepfun/Step-3.5-Flash": true,
   "stepfun/Step-3.7-Flash": true,
   "stepfun/Step-5": true,
+  "subquadratic/subq-savant-1.4": true,
   "tencent/hy3-paid": true,
   "tencent/hy4": true,
   "tencent/hy4-flash": true,
   "tencent/hy4-preview": true,
   "thinkingmachines/inkling": true,
   "thinkingmachines/inkling-2-mini": true,
+  "thinkingmachines/inkling-2-small": true,
   "thinkingmachines/inkling-small": true,
   "xai/grok-4.5": true,
   "xai/grok-4.6": true,
@@ -255,6 +262,7 @@ export const MODEL_EFFORTS: Readonly<Record<string, readonly CommandCodeReasonin
   "meta/muse-spark-open": ["low", "medium", "high"],
   "meta/muse-wonder-1.0": ["low", "medium", "high", "xhigh"],
   "minimax/minimax-m3.1-flash": ["low", "medium", "high", "xhigh", "max"],
+  "minimax/minimax-m4": ["low", "medium", "high", "xhigh", "max"],
   "MiniMaxAI/MiniMax-M3": ["low", "medium", "high"],
   "mistral/mistral-large-4": ["low", "medium", "high"],
   "moonshotai/Kimi-K3": ["low", "high", "max"],
@@ -267,13 +275,16 @@ export const MODEL_EFFORTS: Readonly<Record<string, readonly CommandCodeReasonin
   "Qwen/Qwen3.8-Max-Prime": ["low", "medium", "xhigh"],
   "Qwen/Qwen3.8-Omni-Flash": ["low", "medium", "xhigh"],
   "Qwen/Qwen4-Max": ["off", "low", "high", "xhigh"],
+  "reflection/beam-contributor:free": ["low", "medium", "high", "xhigh", "max"],
   "sakana/fugu-ultra": ["high", "xhigh"],
   "stealth/glyph-cluster:free": ["low", "medium", "high", "xhigh"],
   "stepfun/Step-5": ["low", "medium", "high", "xhigh", "max"],
+  "subquadratic/subq-savant-1.4": ["low", "high", "max"],
   "tencent/hy4": ["low", "medium", "high"],
   "tencent/hy4-flash": ["off", "high"],
   "tencent/hy4-preview": ["low", "medium", "high"],
   "thinkingmachines/inkling-2-mini": ["off", "low", "medium", "high", "max"],
+  "thinkingmachines/inkling-2-small": ["low", "medium", "high", "max"],
   "xai/grok-4.5": ["low", "medium", "high"],
   "xai/grok-4.6": ["low", "medium", "high", "xhigh"],
   "xai/grok-4.7": ["low", "medium", "high", "xhigh"],
@@ -292,7 +303,9 @@ export const MODEL_MAX_OUTPUT_TOKENS: Readonly<Record<string, number>> = {
   "Qwen/Qwen3.8-27B": 32_768,
   "Qwen/Qwen3.8-Max-Prime": 131_072,
   "Qwen/Qwen3.8-Omni-Flash": 131_072,
+  "reflection/beam-contributor:free": 131_072,
   "stealth/glyph-cluster:free": 256_000,
+  "thinkingmachines/inkling-2-small": 128_000,
   "z-ai/glm-5.3-flash": 131_072,
   "z-ai/glm-5.3-flashx": 131_072,
   "zai-org/GLM-5.4": 128_000,
