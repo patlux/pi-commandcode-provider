@@ -1,4 +1,4 @@
-export const COMMAND_CODE_CLI_VERSION = "1.95.0"
+export const COMMAND_CODE_CLI_VERSION = "1.96.0"
 
 export type CommandCodeInputType = "text" | "image"
 export type CommandCodeReasoningEffort =
@@ -11,7 +11,7 @@ export type CommandCodeReasoningEffort =
   | "max"
 
 /**
- * Generated from command-code@1.95.0 by `npm run sync:commandcode-catalog`.
+ * Generated from command-code@1.96.0 by `npm run sync:commandcode-catalog`.
  * Do not edit manually.
  */
 export const MODEL_INPUT_MODALITIES: Readonly<Record<string, readonly CommandCodeInputType[]>> = {
@@ -85,6 +85,7 @@ export const MODEL_INPUT_MODALITIES: Readonly<Record<string, readonly CommandCod
   "Qwen/Qwen3.8-Omni-Flash": ["text", "image"],
   "Qwen/Qwen4-Max": ["text", "image"],
   "sakana/fugu-ultra": ["text", "image"],
+  "stealth/tinsel-alpha:free": ["text", "image"],
   "stepfun/Step-3.7-Flash": ["text", "image"],
   "stepfun/Step-5": ["text", "image"],
   "subquadratic/subq-savant-1.4": ["text", "image"],
@@ -186,6 +187,7 @@ export const MODEL_REASONING: Readonly<Record<string, true>> = {
   "reflection/beam-contributor:free": true,
   "sakana/fugu-ultra": true,
   "stealth/glyph-cluster:free": true,
+  "stealth/tinsel-alpha:free": true,
   "stepfun/Step-3.5-Flash": true,
   "stepfun/Step-3.7-Flash": true,
   "stepfun/Step-5": true,

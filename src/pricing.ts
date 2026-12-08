@@ -20,7 +20,7 @@ export interface TemporaryPricing {
 }
 
 export const PRICING_SOURCE_URL = "https://commandcode.ai/docs/resources/pricing-limits"
-export const PRICING_LAST_VERIFIED = "2026-12-06"
+export const PRICING_LAST_VERIFIED = "2026-12-08"
 
 export const ZERO_MODEL_COST: CommandCodeModelCost = {
   input: 0,
@@ -42,6 +42,7 @@ export const MODEL_COSTS: Readonly<Record<string, CommandCodeModelCost>> = {
   // Free while the free tier lasts; no fixed expiry is published.
   "recursive/flint-v1.1:free": ZERO_MODEL_COST,
   "reflection/beam-contributor:free": ZERO_MODEL_COST,
+  "subquadratic/subq-savant-1.4": ZERO_MODEL_COST,
   // Free while the stealth preview lasts; no fixed expiry is published.
   "stealth/glyph-cluster:free": { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
   "stealth/tinsel-alpha:free": ZERO_MODEL_COST,
@@ -205,7 +206,6 @@ export const MODEL_COSTS: Readonly<Record<string, CommandCodeModelCost>> = {
     cacheWrite: 0,
   },
   "sakana/fugu-ultra": { input: 5, output: 30, cacheRead: 0.5, cacheWrite: 0 },
-  "subquadratic/subq-savant-1.4": { input: 0.1, output: 0.5, cacheRead: 0.01, cacheWrite: 0 },
   "thinkingmachines/inkling-2-small": { input: 0.3, output: 1, cacheRead: 0.03, cacheWrite: 0 },
   "thinkingmachines/inkling-2-mini": { input: 0.075, output: 0.3, cacheRead: 0.015, cacheWrite: 0 },
   "thinkingmachines/inkling": { input: 1, output: 4.05, cacheRead: 0.17, cacheWrite: 0 },

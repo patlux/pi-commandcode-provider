@@ -30,6 +30,7 @@ const pricingFixture = JSON.parse(await readFile(pricingFixtureUrl, "utf-8")) as
 const freeModels = new Set([
   "recursive/flint-v1.1:free",
   "reflection/beam-contributor:free",
+  "subquadratic/subq-savant-1.4",
   "stealth/glyph-cluster:free",
   "stealth/tinsel-alpha:free",
 ])
@@ -301,6 +302,12 @@ describe("MODEL_COSTS pricing overlay", () => {
     )
   })
 
+  it("prices SubQ Savant 1.4 as free without inventing a promotion expiry", () => {
+    const id = "subquadratic/subq-savant-1.4"
+    assertCost(id, { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 })
+    assert.ok(!TEMPORARY_PRICING.some((pricing) => pricing.models.includes(id)))
+  })
+
   it("uses the official Inkling 2 Mini rates and drops the retired free model", () => {
     assertCost("thinkingmachines/inkling-2-mini", {
       input: 0.075,
@@ -495,7 +502,7 @@ describe("MODEL_COSTS pricing overlay", () => {
 
   it("tracks pricing provenance", () => {
     assert.equal(PRICING_SOURCE_URL, "https://commandcode.ai/docs/resources/pricing-limits")
-    assert.equal(PRICING_LAST_VERIFIED, "2026-12-06")
+    assert.equal(PRICING_LAST_VERIFIED, "2026-12-08")
   })
 
   it("fails once temporary pricing needs review", () => {
