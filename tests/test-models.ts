@@ -277,6 +277,20 @@ describe("commandCodeModelsFromApiResponse()", () => {
     assert.equal(models[0]?.maxTokens, 131_072)
   })
 
+  it("advertises image input and reasoning without selectable efforts for Tinsel Alpha", () => {
+    const id = "stealth/tinsel-alpha:free"
+    const [model] = commandCodeModelsFromApiResponse({
+      object: "list",
+      data: [
+        { ...API_RESPONSE.data[0], id, supported_endpoints: ["/chat/completions", "/responses"] },
+      ],
+    })
+    assert.deepEqual(inputModalitiesForModel(id), ["text", "image"])
+    assert.equal(model?.reasoning, true)
+    assert.equal(MODEL_EFFORTS[id], undefined)
+    assert.equal(model?.api, "openai-responses")
+  })
+
   it("advertises the refreshed Max Prime and paid Ling capabilities", () => {
     const qwen = "Qwen/Qwen3.8-Max-Prime"
     const ling = "inclusionai/ling-3.1-flash"
