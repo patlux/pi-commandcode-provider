@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Refresh the capability snapshot to `command-code@1.96.1`. Crux Alpha (`stealth/crux-alpha:free`) gains image input, reasoning, and selectable efforts; MiMo V2.6 Flash, MiMo V2.6 Pro, and MiMo V2.6 Pro UltraSpeed gain reasoning and selectable effort metadata. Endpoint routing is unchanged.
+- Update display pricing for all 116 advertised models: add `meta/muse-ember-1.1` ($0.07 input / $0.35 output / $0.002 cache read), its dated free promo `meta/muse-ember-1.1:free` (until December 15), `stealth/crux-alpha:free` (free stealth preview), and move `subquadratic/subq-savant-1.4` to its paid rate ($0.10 input / $0.50 output / $0.01 cache read) alongside its dated free promo `subquadratic/subq-savant-1.4:free` (until 00:00 UTC on December 13).
 - Refresh the capability snapshot to `command-code@1.96.0`. Flint 1.1 replaces Flint 1.0; MiniMax M4, SubQ Savant 1.4, and Inkling 2 Small gain image and reasoning metadata. Tinsel Alpha also gains image input and reasoning without selectable efforts. Endpoint routing is unchanged.
 - Add display prices for Flint 1.1, Beam Contributor, Tinsel Alpha, SubQ Savant 1.4, and Inkling 2 Small. SubQ Savant 1.4 is listed as free while the free tier lasts, with no published end date. The provider has price entries for all 112 advertised models. Ergo 1.0 keeps its last published cache-write estimate pending confirmation; the pricing report now distinguishes that omission from an explicit zero.
 
