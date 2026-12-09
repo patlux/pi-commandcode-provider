@@ -28,11 +28,13 @@ const fixture = JSON.parse(await readFile(fixtureUrl, "utf-8")) as ModelCatalogS
 const pricingFixtureUrl = new URL("./fixtures/commandcode-pricing.json", import.meta.url)
 const pricingFixture = JSON.parse(await readFile(pricingFixtureUrl, "utf-8")) as PricingSnapshot
 const freeModels = new Set([
+  "meta/muse-ember-1.1:free",
   "recursive/flint-v1.1:free",
   "reflection/beam-contributor:free",
-  "subquadratic/subq-savant-1.4",
+  "stealth/crux-alpha:free",
   "stealth/glyph-cluster:free",
   "stealth/tinsel-alpha:free",
+  "subquadratic/subq-savant-1.4:free",
 ])
 
 function assertCost(
@@ -302,10 +304,56 @@ describe("MODEL_COSTS pricing overlay", () => {
     )
   })
 
-  it("prices SubQ Savant 1.4 as free without inventing a promotion expiry", () => {
-    const id = "subquadratic/subq-savant-1.4"
-    assertCost(id, { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 })
-    assert.ok(!TEMPORARY_PRICING.some((pricing) => pricing.models.includes(id)))
+  it("prices SubQ Savant 1.4, Muse Ember 1.1, and Crux Alpha using the December 2026 catalog", () => {
+    assertCost("subquadratic/subq-savant-1.4", {
+      input: 0.1,
+      output: 0.5,
+      cacheRead: 0.01,
+      cacheWrite: 0,
+    })
+    assertCost("subquadratic/subq-savant-1.4:free", {
+      input: 0,
+      output: 0,
+      cacheRead: 0,
+      cacheWrite: 0,
+    })
+    assert.ok(
+      TEMPORARY_PRICING.some(
+        (pricing) =>
+          pricing.models.includes("subquadratic/subq-savant-1.4:free") &&
+          pricing.expiresOn === "2026-12-13",
+      ),
+    )
+
+    assertCost("meta/muse-ember-1.1", {
+      input: 0.07,
+      output: 0.35,
+      cacheRead: 0.002,
+      cacheWrite: 0,
+    })
+    assertCost("meta/muse-ember-1.1:free", {
+      input: 0,
+      output: 0,
+      cacheRead: 0,
+      cacheWrite: 0,
+    })
+    assert.ok(
+      TEMPORARY_PRICING.some(
+        (pricing) =>
+          pricing.models.includes("meta/muse-ember-1.1:free") && pricing.expiresOn === "2026-12-15",
+      ),
+    )
+
+    assertCost("stealth/crux-alpha:free", {
+      input: 0,
+      output: 0,
+      cacheRead: 0,
+      cacheWrite: 0,
+    })
+    assert.ok(
+      !TEMPORARY_PRICING.some((pricing) => pricing.models.includes("stealth/crux-alpha:free")),
+      "the source publishes no fixed expiry for this stealth preview",
+    )
   })
 
   it("uses the official Inkling 2 Mini rates and drops the retired free model", () => {
@@ -502,7 +550,7 @@ describe("MODEL_COSTS pricing overlay", () => {
 
   it("tracks pricing provenance", () => {
     assert.equal(PRICING_SOURCE_URL, "https://commandcode.ai/docs/resources/pricing-limits")
-    assert.equal(PRICING_LAST_VERIFIED, "2026-12-08")
+    assert.equal(PRICING_LAST_VERIFIED, "2026-12-09")
   })
 
   it("fails once temporary pricing needs review", () => {

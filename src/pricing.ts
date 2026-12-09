@@ -20,7 +20,7 @@ export interface TemporaryPricing {
 }
 
 export const PRICING_SOURCE_URL = "https://commandcode.ai/docs/resources/pricing-limits"
-export const PRICING_LAST_VERIFIED = "2026-12-08"
+export const PRICING_LAST_VERIFIED = "2026-12-09"
 
 export const ZERO_MODEL_COST: CommandCodeModelCost = {
   input: 0,
@@ -42,8 +42,11 @@ export const MODEL_COSTS: Readonly<Record<string, CommandCodeModelCost>> = {
   // Free while the free tier lasts; no fixed expiry is published.
   "recursive/flint-v1.1:free": ZERO_MODEL_COST,
   "reflection/beam-contributor:free": ZERO_MODEL_COST,
-  "subquadratic/subq-savant-1.4": ZERO_MODEL_COST,
+  // Dated free promo models (tracked in TEMPORARY_PRICING).
+  "meta/muse-ember-1.1:free": ZERO_MODEL_COST,
+  "subquadratic/subq-savant-1.4:free": ZERO_MODEL_COST,
   // Free while the stealth preview lasts; no fixed expiry is published.
+  "stealth/crux-alpha:free": ZERO_MODEL_COST,
   "stealth/glyph-cluster:free": { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
   "stealth/tinsel-alpha:free": ZERO_MODEL_COST,
 
@@ -221,6 +224,8 @@ export const MODEL_COSTS: Readonly<Record<string, CommandCodeModelCost>> = {
   "meta/muse-spark-open": { input: 1.25, output: 4.25, cacheRead: 0.15, cacheWrite: 0 },
   "meta/muse-wonder-1.0": { input: 4, output: 20, cacheRead: 0.2, cacheWrite: 0 },
   "meta/muse-ember": { input: 0.1, output: 0.5, cacheRead: 0.004, cacheWrite: 0 },
+  "meta/muse-ember-1.1": { input: 0.07, output: 0.35, cacheRead: 0.002, cacheWrite: 0 },
+  "subquadratic/subq-savant-1.4": { input: 0.1, output: 0.5, cacheRead: 0.01, cacheWrite: 0 },
   "meta/muse-spark-1.2-contributor": {
     input: 0.1,
     output: 0.2,
@@ -404,4 +409,15 @@ export const MODEL_COSTS: Readonly<Record<string, CommandCodeModelCost>> = {
 }
 
 // Dated promotions only; remove an entry when the model leaves the API.
-export const TEMPORARY_PRICING: readonly TemporaryPricing[] = []
+export const TEMPORARY_PRICING: readonly TemporaryPricing[] = [
+  {
+    models: ["subquadratic/subq-savant-1.4:free"],
+    expiresOn: "2026-12-13",
+    description: "Free promo tier until 00:00 UTC on December 13",
+  },
+  {
+    models: ["meta/muse-ember-1.1:free"],
+    expiresOn: "2026-12-15",
+    description: "Free promo tier until December 15",
+  },
+]
