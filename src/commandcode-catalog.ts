@@ -1,4 +1,4 @@
-export const COMMAND_CODE_CLI_VERSION = "1.96.0"
+export const COMMAND_CODE_CLI_VERSION = "1.96.1"
 
 export type CommandCodeInputType = "text" | "image"
 export type CommandCodeReasoningEffort =
@@ -11,7 +11,7 @@ export type CommandCodeReasoningEffort =
   | "max"
 
 /**
- * Generated from command-code@1.96.0 by `npm run sync:commandcode-catalog`.
+ * Generated from command-code@1.96.1 by `npm run sync:commandcode-catalog`.
  * Do not edit manually.
  */
 export const MODEL_INPUT_MODALITIES: Readonly<Record<string, readonly CommandCodeInputType[]>> = {
@@ -85,6 +85,7 @@ export const MODEL_INPUT_MODALITIES: Readonly<Record<string, readonly CommandCod
   "Qwen/Qwen3.8-Omni-Flash": ["text", "image"],
   "Qwen/Qwen4-Max": ["text", "image"],
   "sakana/fugu-ultra": ["text", "image"],
+  "stealth/crux-alpha:free": ["text", "image"],
   "stealth/tinsel-alpha:free": ["text", "image"],
   "stepfun/Step-3.7-Flash": ["text", "image"],
   "stepfun/Step-5": ["text", "image"],
@@ -186,6 +187,7 @@ export const MODEL_REASONING: Readonly<Record<string, true>> = {
   "recursive/flint-v1.1:free": true,
   "reflection/beam-contributor:free": true,
   "sakana/fugu-ultra": true,
+  "stealth/crux-alpha:free": true,
   "stealth/glyph-cluster:free": true,
   "stealth/tinsel-alpha:free": true,
   "stepfun/Step-3.5-Flash": true,
@@ -203,6 +205,9 @@ export const MODEL_REASONING: Readonly<Record<string, true>> = {
   "xai/grok-4.5": true,
   "xai/grok-4.6": true,
   "xai/grok-4.7": true,
+  "xiaomi/mimo-v2.6-flash": true,
+  "xiaomi/mimo-v2.6-pro": true,
+  "xiaomi/mimo-v2.6-pro-ultraspeed": true,
   "z-ai/glm-5.3-flash": true,
   "z-ai/glm-5.3-flashx": true,
   "zai-org/GLM-5.2": true,
@@ -279,6 +284,7 @@ export const MODEL_EFFORTS: Readonly<Record<string, readonly CommandCodeReasonin
   "Qwen/Qwen4-Max": ["off", "low", "high", "xhigh"],
   "reflection/beam-contributor:free": ["low", "medium", "high", "xhigh", "max"],
   "sakana/fugu-ultra": ["high", "xhigh"],
+  "stealth/crux-alpha:free": ["off", "high"],
   "stealth/glyph-cluster:free": ["low", "medium", "high", "xhigh"],
   "stepfun/Step-5": ["low", "medium", "high", "xhigh", "max"],
   "subquadratic/subq-savant-1.4": ["low", "high", "max"],
@@ -290,6 +296,9 @@ export const MODEL_EFFORTS: Readonly<Record<string, readonly CommandCodeReasonin
   "xai/grok-4.5": ["low", "medium", "high"],
   "xai/grok-4.6": ["low", "medium", "high", "xhigh"],
   "xai/grok-4.7": ["low", "medium", "high", "xhigh"],
+  "xiaomi/mimo-v2.6-flash": ["off", "high"],
+  "xiaomi/mimo-v2.6-pro": ["off", "high"],
+  "xiaomi/mimo-v2.6-pro-ultraspeed": ["off", "high"],
   "z-ai/glm-5.3-flash": ["low", "high", "max"],
   "z-ai/glm-5.3-flashx": ["low", "high", "max"],
   "zai-org/GLM-5.2": ["high", "max"],

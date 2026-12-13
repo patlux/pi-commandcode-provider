@@ -2,8 +2,9 @@
 
 ## Unreleased
 
-- Refresh the capability snapshot to `command-code@1.96.0`. Flint 1.1 replaces Flint 1.0; MiniMax M4, SubQ Savant 1.4, and Inkling 2 Small gain image and reasoning metadata. Tinsel Alpha also gains image input and reasoning without selectable efforts. Endpoint routing is unchanged.
-- Add display prices for Flint 1.1, Beam Contributor, Tinsel Alpha, SubQ Savant 1.4, and Inkling 2 Small. SubQ Savant 1.4 is listed as free while the free tier lasts, with no published end date. The provider has price entries for all 112 advertised models. Ergo 1.0 keeps its last published cache-write estimate pending confirmation; the pricing report now distinguishes that omission from an explicit zero.
+- Refresh the capability snapshot to `command-code@1.96.1`. Crux Alpha gains image input, reasoning and selectable efforts. MiMo V2.6 Flash, Pro and Pro UltraSpeed gain reasoning controls. Flint 1.1 replaces Flint 1.0; MiniMax M4, SubQ Savant 1.4 and Inkling 2 Small also gain image and reasoning metadata. Endpoint routing is unchanged.
+- Refresh display pricing for the 115 advertised models. Add GPT-6.3 Astra (including its 272K input tier), Muse Ember 1.1 and its free promo, and the Crux Alpha preview. Update DeepSeek V4.1 Flash UltraFast to the lower published rate. Use the paid rate for SubQ Savant 1.4 and remove its expired free variant and the retired Tinsel Alpha pricing entry. Flag the Muse Ember free estimate at the official cutoff of December 15 at 00:00 UTC.
+- Ergo 1.0 keeps its last published cache-write estimate pending confirmation; the pricing report distinguishes that omission from an explicit zero.
 
 ## 0.8.9 - 2026-12-03
 

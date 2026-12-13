@@ -291,6 +291,20 @@ describe("commandCodeModelsFromApiResponse()", () => {
     assert.equal(model?.api, "openai-responses")
   })
 
+  it("advertises reasoning controls for Crux Alpha and MiMo V2.6 models", () => {
+    const crux = "stealth/crux-alpha:free"
+    assert.deepEqual(inputModalitiesForModel(crux), ["text", "image"])
+    for (const id of [
+      crux,
+      "xiaomi/mimo-v2.6-flash",
+      "xiaomi/mimo-v2.6-pro",
+      "xiaomi/mimo-v2.6-pro-ultraspeed",
+    ]) {
+      assert.equal(MODEL_REASONING[id], true)
+      assert.deepEqual(thinkingMetadataForModel(id)?.thinking?.efforts, ["off", "high"])
+    }
+  })
+
   it("advertises the refreshed Max Prime and paid Ling capabilities", () => {
     const qwen = "Qwen/Qwen3.8-Max-Prime"
     const ling = "inclusionai/ling-3.1-flash"

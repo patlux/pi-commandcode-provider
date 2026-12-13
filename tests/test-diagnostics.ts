@@ -15,6 +15,12 @@ describe("content-free diagnostics", () => {
     assert.equal(priceStatus("unknown/model"), "unknown")
     assert.equal(priceStatus("stealth/glyph-cluster:free"), "known")
   })
+  it("flags the Muse Ember free estimate at the official midnight UTC cutoff", () => {
+    const id = "meta/muse-ember-1.1:free"
+    const cutoff = Date.parse("2026-12-15T00:00:00Z")
+    assert.equal(priceStatus(id, cutoff - 1), "known")
+    assert.equal(priceStatus(id, cutoff), "review-required")
+  })
   it("does not treat inherited object properties as model prices", () => {
     for (const modelId of ["constructor", "__proto__", "toString"])
       assert.equal(priceStatus(modelId), "unknown")
