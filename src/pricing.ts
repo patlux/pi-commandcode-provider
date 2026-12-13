@@ -15,12 +15,13 @@ export interface CommandCodeModelCost extends CommandCodeModelCostRates {
 
 export interface TemporaryPricing {
   models: readonly string[]
+  /** Last UTC calendar day for which the estimate remains valid (inclusive). */
   expiresOn: string
   description: string
 }
 
 export const PRICING_SOURCE_URL = "https://commandcode.ai/docs/resources/pricing-limits"
-export const PRICING_LAST_VERIFIED = "2026-12-08"
+export const PRICING_LAST_VERIFIED = "2026-12-13"
 
 export const ZERO_MODEL_COST: CommandCodeModelCost = {
   input: 0,
@@ -42,10 +43,11 @@ export const MODEL_COSTS: Readonly<Record<string, CommandCodeModelCost>> = {
   // Free while the free tier lasts; no fixed expiry is published.
   "recursive/flint-v1.1:free": ZERO_MODEL_COST,
   "reflection/beam-contributor:free": ZERO_MODEL_COST,
-  "subquadratic/subq-savant-1.4": ZERO_MODEL_COST,
+  // Dated free promo models (tracked in TEMPORARY_PRICING).
+  "meta/muse-ember-1.1:free": ZERO_MODEL_COST,
   // Free while the stealth preview lasts; no fixed expiry is published.
+  "stealth/crux-alpha:free": ZERO_MODEL_COST,
   "stealth/glyph-cluster:free": { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
-  "stealth/tinsel-alpha:free": ZERO_MODEL_COST,
 
   // Open and open-weight models
   // Keep the last published cache-write estimate pending confirmation; the current page omits it.
@@ -122,9 +124,9 @@ export const MODEL_COSTS: Readonly<Record<string, CommandCodeModelCost>> = {
   },
   // Single published rate; no peak windows and no long-context tier.
   "deepseek/deepseek-v4.1-flash-ultrafast": {
-    input: 2.4,
-    output: 9.6,
-    cacheRead: 0.048,
+    input: 1.2,
+    output: 4.8,
+    cacheRead: 0.024,
     cacheWrite: 0,
   },
   "Qwen/Qwen4-Max": { input: 1.5, output: 4.5, cacheRead: 0.075, cacheWrite: 1.875 },
@@ -221,6 +223,8 @@ export const MODEL_COSTS: Readonly<Record<string, CommandCodeModelCost>> = {
   "meta/muse-spark-open": { input: 1.25, output: 4.25, cacheRead: 0.15, cacheWrite: 0 },
   "meta/muse-wonder-1.0": { input: 4, output: 20, cacheRead: 0.2, cacheWrite: 0 },
   "meta/muse-ember": { input: 0.1, output: 0.5, cacheRead: 0.004, cacheWrite: 0 },
+  "meta/muse-ember-1.1": { input: 0.07, output: 0.35, cacheRead: 0.002, cacheWrite: 0 },
+  "subquadratic/subq-savant-1.4": { input: 0.1, output: 0.5, cacheRead: 0.01, cacheWrite: 0 },
   "meta/muse-spark-1.2-contributor": {
     input: 0.1,
     output: 0.2,
@@ -268,6 +272,13 @@ export const MODEL_COSTS: Readonly<Record<string, CommandCodeModelCost>> = {
   },
 
   // OpenAI
+  "gpt-6.3-astra": {
+    input: 8,
+    output: 40,
+    cacheRead: 0.4,
+    cacheWrite: 10,
+    tiers: [{ inputTokensAbove: 272_000, input: 16, output: 60, cacheRead: 0.8, cacheWrite: 20 }],
+  },
   "gpt-6.2-astra": {
     input: 8,
     output: 40,
@@ -404,4 +415,10 @@ export const MODEL_COSTS: Readonly<Record<string, CommandCodeModelCost>> = {
 }
 
 // Dated promotions only; remove an entry when the model leaves the API.
-export const TEMPORARY_PRICING: readonly TemporaryPricing[] = []
+export const TEMPORARY_PRICING: readonly TemporaryPricing[] = [
+  {
+    models: ["meta/muse-ember-1.1:free"],
+    expiresOn: "2026-12-14",
+    description: "Free promo tier until 00:00 UTC on December 15",
+  },
+]
