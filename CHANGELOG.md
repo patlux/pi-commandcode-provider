@@ -1,10 +1,15 @@
 # Changelog
 
-## Unreleased
+## 0.8.10 - 2026-12-15
 
-- Refresh the capability snapshot to `command-code@1.96.1`. Crux Alpha gains image input, reasoning and selectable efforts. MiMo V2.6 Flash, Pro and Pro UltraSpeed gain reasoning controls. Flint 1.1 replaces Flint 1.0; MiniMax M4, SubQ Savant 1.4 and Inkling 2 Small also gain image and reasoning metadata. Endpoint routing is unchanged.
+- Refresh the capability snapshot to `command-code@1.96.1`. Crux Alpha gains image input, reasoning and selectable efforts. MiMo V2.6 Flash, Pro and Pro UltraSpeed gain reasoning controls. Flint 1.1 replaces Flint 1.0; MiniMax M4, SubQ Savant 1.4 and Inkling 2 Small also gain image and reasoning metadata. Endpoint routing is unchanged. ([#240](https://github.com/patlux/pi-commandcode-provider/pull/240), [#241](https://github.com/patlux/pi-commandcode-provider/pull/241), [#245](https://github.com/patlux/pi-commandcode-provider/pull/245))
 - Refresh display pricing for the 115 advertised models. Add GPT-6.3 Astra (including its 272K input tier), Muse Ember 1.1 and its free promo, and the Crux Alpha preview. Update DeepSeek V4.1 Flash UltraFast to the lower published rate. Use the paid rate for SubQ Savant 1.4 and remove its expired free variant and the retired Tinsel Alpha pricing entry. Flag the Muse Ember free estimate at the official cutoff of December 15 at 00:00 UTC.
-- Ergo 1.0 keeps its last published cache-write estimate pending confirmation; the pricing report distinguishes that omission from an explicit zero.
+- Ergo 1.0 keeps its last published cache-write estimate pending confirmation; the pricing report distinguishes that omission from an explicit zero. ([#240](https://github.com/patlux/pi-commandcode-provider/pull/240))
+
+### Contributors
+
+- @sandexzx — contributed the initial 1.96.1 catalogue and pricing update in [#243](https://github.com/patlux/pi-commandcode-provider/pull/243), carried forward in [#245](https://github.com/patlux/pi-commandcode-provider/pull/245).
+- @pierreraby — verified the catalogue and pricing changes, added regression tests, and prepared the release.
 
 ## 0.8.9 - 2026-12-03
 
