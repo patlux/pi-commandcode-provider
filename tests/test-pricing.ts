@@ -28,11 +28,11 @@ const fixture = JSON.parse(await readFile(fixtureUrl, "utf-8")) as ModelCatalogS
 const pricingFixtureUrl = new URL("./fixtures/commandcode-pricing.json", import.meta.url)
 const pricingFixture = JSON.parse(await readFile(pricingFixtureUrl, "utf-8")) as PricingSnapshot
 const freeModels = new Set([
-  "meta/muse-ember-1.1:free",
   "recursive/flint-v1.1:free",
   "reflection/beam-contributor:free",
   "stealth/crux-alpha:free",
   "stealth/glyph-cluster:free",
+  "subquadratic/subq-savant-1.4:free",
 ])
 
 function assertCost(
@@ -309,7 +309,7 @@ describe("MODEL_COSTS pricing overlay", () => {
       cacheRead: 0.01,
       cacheWrite: 0,
     })
-    for (const id of ["subquadratic/subq-savant-1.4:free", "stealth/tinsel-alpha:free"]) {
+    for (const id of ["meta/muse-ember-1.1:free", "stealth/tinsel-alpha:free"]) {
       assert.equal(MODEL_COSTS[id], undefined)
       assert.ok(!TEMPORARY_PRICING.some((pricing) => pricing.models.includes(id)))
     }
@@ -320,7 +320,7 @@ describe("MODEL_COSTS pricing overlay", () => {
       cacheRead: 0.002,
       cacheWrite: 0,
     })
-    assertCost("meta/muse-ember-1.1:free", {
+    assertCost("subquadratic/subq-savant-1.4:free", {
       input: 0,
       output: 0,
       cacheRead: 0,
@@ -329,7 +329,8 @@ describe("MODEL_COSTS pricing overlay", () => {
     assert.ok(
       TEMPORARY_PRICING.some(
         (pricing) =>
-          pricing.models.includes("meta/muse-ember-1.1:free") && pricing.expiresOn === "2026-12-14",
+          pricing.models.includes("subquadratic/subq-savant-1.4:free") &&
+          pricing.expiresAt === "2026-12-17T08:00:00Z",
       ),
     )
 
@@ -539,17 +540,17 @@ describe("MODEL_COSTS pricing overlay", () => {
 
   it("tracks pricing provenance", () => {
     assert.equal(PRICING_SOURCE_URL, "https://commandcode.ai/docs/resources/pricing-limits")
-    assert.equal(PRICING_LAST_VERIFIED, "2026-12-13")
+    assert.equal(PRICING_LAST_VERIFIED, "2026-12-15")
   })
 
   it("fails once temporary pricing needs review", () => {
-    const today = new Date().toISOString().slice(0, 10)
+    const now = Date.now()
     for (const pricing of TEMPORARY_PRICING) {
-      assert.match(pricing.expiresOn, /^\d{4}-\d{2}-\d{2}$/)
+      assert.match(pricing.expiresAt, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/)
       assert.ok(pricing.models.length > 0)
       assert.ok(
-        pricing.expiresOn >= today,
-        `${pricing.description} for ${pricing.models.join(", ")} needs recheck after ${pricing.expiresOn}; refresh MODEL_COSTS`,
+        now < Date.parse(pricing.expiresAt),
+        `${pricing.description} for ${pricing.models.join(", ")} needs recheck at ${pricing.expiresAt}; refresh MODEL_COSTS`,
       )
       for (const modelId of pricing.models) {
         assert.ok(MODEL_COSTS[modelId], `${modelId} should have a temporary price entry`)

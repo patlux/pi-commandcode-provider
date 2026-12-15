@@ -277,18 +277,18 @@ describe("commandCodeModelsFromApiResponse()", () => {
     assert.equal(models[0]?.maxTokens, 131_072)
   })
 
-  it("advertises image input and reasoning without selectable efforts for Tinsel Alpha", () => {
-    const id = "stealth/tinsel-alpha:free"
-    const [model] = commandCodeModelsFromApiResponse({
-      object: "list",
-      data: [
-        { ...API_RESPONSE.data[0], id, supported_endpoints: ["/chat/completions", "/responses"] },
-      ],
-    })
-    assert.deepEqual(inputModalitiesForModel(id), ["text", "image"])
-    assert.equal(model?.reasoning, true)
-    assert.equal(MODEL_EFFORTS[id], undefined)
-    assert.equal(model?.api, "openai-responses")
+  it("uses the refreshed GPT-6.3 Astra, Muse Ember and SubQ promo metadata", () => {
+    for (const [id, efforts] of [
+      ["gpt-6.3-astra", ["low", "medium", "high", "xhigh", "max"]],
+      ["meta/muse-ember-1.1", ["low", "medium", "high", "xhigh", "max"]],
+      ["subquadratic/subq-savant-1.4:free", ["low", "high", "max"]],
+    ] as const) {
+      assert.deepEqual(inputModalitiesForModel(id), ["text", "image"])
+      assert.equal(MODEL_REASONING[id], true)
+      assert.deepEqual(thinkingMetadataForModel(id)?.thinking?.efforts, efforts)
+    }
+    assert.equal(MODEL_INPUT_MODALITIES["stealth/tinsel-alpha:free"], undefined)
+    assert.equal(MODEL_REASONING["stealth/tinsel-alpha:free"], undefined)
   })
 
   it("advertises reasoning controls for Crux Alpha and MiMo V2.6 models", () => {
