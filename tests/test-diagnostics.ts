@@ -15,9 +15,9 @@ describe("content-free diagnostics", () => {
     assert.equal(priceStatus("unknown/model"), "unknown")
     assert.equal(priceStatus("stealth/glyph-cluster:free"), "known")
   })
-  it("flags the Muse Ember free estimate at the official midnight UTC cutoff", () => {
-    const id = "meta/muse-ember-1.1:free"
-    const cutoff = Date.parse("2026-12-15T00:00:00Z")
+  it("flags the SubQ Savant free estimate at the official 08:00 UTC cutoff", () => {
+    const id = "subquadratic/subq-savant-1.4:free"
+    const cutoff = Date.parse("2026-12-17T08:00:00Z")
     assert.equal(priceStatus(id, cutoff - 1), "known")
     assert.equal(priceStatus(id, cutoff), "review-required")
   })

@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-13T03:51:46.619Z",
+  "fetchedAt": "2026-12-15T04:59:45.563Z",
   "source": "https://api.commandcode.ai/provider/v1/models",
   "modelIds": [
     "claude-sonnet-5-5",
@@ -109,13 +109,13 @@
     "meta/muse-wonder-1.0",
     "meta/muse-ember",
     "meta/muse-ember-1.1",
-    "meta/muse-ember-1.1:free",
     "xai/grok-4.5",
     "xai/grok-4.6",
     "xai/grok-4.7",
     "mistral/mistral-large-4",
     "amazon/ergo-1.0",
     "subquadratic/subq-savant-1.4",
-    "gpt-6.3-astra"
+    "gpt-6.3-astra",
+    "subquadratic/subq-savant-1.4:free"
   ]
 }

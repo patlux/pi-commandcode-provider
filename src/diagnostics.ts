@@ -38,9 +38,8 @@ export function priceStatus(
   now = Date.now(),
 ): "known" | "unknown" | "review-required" {
   if (!Object.hasOwn(MODEL_COSTS, modelId)) return "unknown"
-  const day = new Date(now).toISOString().slice(0, 10)
   return TEMPORARY_PRICING.some(
-    (promotion) => promotion.models.includes(modelId) && promotion.expiresOn < day,
+    (promotion) => promotion.models.includes(modelId) && now >= Date.parse(promotion.expiresAt),
   )
     ? "review-required"
     : "known"
