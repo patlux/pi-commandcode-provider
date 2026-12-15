@@ -68,6 +68,10 @@ import {
 } from "./src/routing.ts"
 import { createCommandCodeUsageProvider, type UsageProvider } from "./src/usage.ts"
 import { createCommandCodeTransportRouter } from "./src/transport.ts"
+import {
+  createResponsesImageFallbackCache,
+  streamWithResponsesImageFallback,
+} from "./src/image-fallback.ts"
 
 const COMMAND_CODE_API = "commandcode-custom"
 const COMPAT_SOURCE_ID = "pi-commandcode-provider"
@@ -371,16 +375,33 @@ export default async function (pi: ExtensionAPI) {
   // Diagnostic for /commandcode-status: reflects the most recent Responses
   // request, so a one-off malformed stream does not stick until restart.
   let streamWarning: string | undefined
+  const responsesImageFallback = createResponsesImageFallbackCache()
   const transport = createCommandCodeTransportRouter<HostModel, HostContext, HostReasoning>({
     createStream: createAssistantMessageEventStream,
-    streamProvider: (model, context, options) => {
-      const wire = resolveModelApi(model.id)
-      const catalogModel = catalogModels.get(model.id)
-      const resolvedOptions: Parameters<typeof streamNativeProvider>[2] =
-        resolveStreamOptions(options)
-      const nativeOptions =
-        wire === "openai-responses"
-          ? {
+    streamProvider: (model, context, options) =>
+      streamWithResponsesImageFallback(
+        {
+          createStream: createAssistantMessageEventStream,
+          streamNative: streamNativeProvider,
+          resolveCatalogModel: (modelId) => catalogModels.get(modelId),
+          routing: () => routing,
+          cache: responsesImageFallback,
+          buildModelForWire: (hostModel, catalogModel, wire) => ({
+            ...hostModel,
+            api: wire,
+            cost: commandCodeNativeCostRatesAt(hostModel.id, hostModel.cost),
+            compat: compatForEndpoint(
+              catalogModel,
+              wire,
+              hostModel.compatConfig ?? hostModel.compat,
+              compatForModel,
+            ),
+          }),
+          buildOptionsForWire: (wire, streamOptions) => {
+            const resolvedOptions: Parameters<typeof streamNativeProvider>[2] =
+              resolveStreamOptions(streamOptions)
+            if (wire !== "openai-responses") return resolvedOptions
+            return {
               ...resolvedOptions,
               fetch: async (...args: Parameters<typeof fetch>) => {
                 streamWarning = undefined
@@ -393,26 +414,12 @@ export default async function (pi: ExtensionAPI) {
                 )
               },
             }
-          : resolvedOptions
-      return streamNativeProvider(
-        {
-          ...model,
-          api: wire,
-          // Native hosts receive mutable tiers without owning the readonly catalog.
-          cost: commandCodeNativeCostRatesAt(model.id, model.cost),
-          // Preserve same-wire host/user settings, but replace unknown/stale
-          // compatibility metadata rather than merge flags across wires.
-          compat: compatForEndpoint(
-            catalogModel,
-            wire,
-            model.compatConfig ?? model.compat,
-            compatForModel,
-          ),
+          },
         },
+        model,
         context,
-        nativeOptions,
-      )
-    },
+        options,
+      ),
   })
 
   // pi dispatches the main chat through the registered provider, but sibling
