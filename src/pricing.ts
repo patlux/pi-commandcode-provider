@@ -15,13 +15,13 @@ export interface CommandCodeModelCost extends CommandCodeModelCostRates {
 
 export interface TemporaryPricing {
   models: readonly string[]
-  /** Last UTC calendar day for which the estimate remains valid (inclusive). */
-  expiresOn: string
+  /** ISO 8601 UTC instant when the estimate first requires review. */
+  expiresAt: string
   description: string
 }
 
 export const PRICING_SOURCE_URL = "https://commandcode.ai/docs/resources/pricing-limits"
-export const PRICING_LAST_VERIFIED = "2026-12-13"
+export const PRICING_LAST_VERIFIED = "2026-12-15"
 
 export const ZERO_MODEL_COST: CommandCodeModelCost = {
   input: 0,
@@ -44,7 +44,7 @@ export const MODEL_COSTS: Readonly<Record<string, CommandCodeModelCost>> = {
   "recursive/flint-v1.1:free": ZERO_MODEL_COST,
   "reflection/beam-contributor:free": ZERO_MODEL_COST,
   // Dated free promo models (tracked in TEMPORARY_PRICING).
-  "meta/muse-ember-1.1:free": ZERO_MODEL_COST,
+  "subquadratic/subq-savant-1.4:free": ZERO_MODEL_COST,
   // Free while the stealth preview lasts; no fixed expiry is published.
   "stealth/crux-alpha:free": ZERO_MODEL_COST,
   "stealth/glyph-cluster:free": { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
@@ -417,8 +417,8 @@ export const MODEL_COSTS: Readonly<Record<string, CommandCodeModelCost>> = {
 // Dated promotions only; remove an entry when the model leaves the API.
 export const TEMPORARY_PRICING: readonly TemporaryPricing[] = [
   {
-    models: ["meta/muse-ember-1.1:free"],
-    expiresOn: "2026-12-14",
-    description: "Free promo tier until 00:00 UTC on December 15",
+    models: ["subquadratic/subq-savant-1.4:free"],
+    expiresAt: "2026-12-17T08:00:00Z",
+    description: "SubQ Savant 1.4 free tier",
   },
 ]

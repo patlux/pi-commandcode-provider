@@ -1,5 +1,5 @@
 {
-  "verifiedAt": "2026-12-13",
+  "verifiedAt": "2026-12-15",
   "source": "https://commandcode.ai/docs/resources/pricing-limits",
   "tierPolicy": "Use request-wide input tiers; the highest threshold exceeded by input plus cache tokens applies to the full request.",
   "tiers": {
@@ -27,7 +27,7 @@
   "costs": {
     "recursive/flint-v1.1:free": [0, 0, 0, 0],
     "reflection/beam-contributor:free": [0, 0, 0, 0],
-    "meta/muse-ember-1.1:free": [0, 0, 0, 0],
+    "subquadratic/subq-savant-1.4:free": [0, 0, 0, 0],
     "stealth/crux-alpha:free": [0, 0, 0, 0],
     "stealth/glyph-cluster:free": [0, 0, 0, 0],
     "amazon/ergo-1.0": [1, 3, 0.03, 1.25],
