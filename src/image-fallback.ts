@@ -1,4 +1,4 @@
-import type { CommandCodeApi, CommandCodeModel } from "./models.ts"
+import { apiForModelId, type CommandCodeApi, type CommandCodeModel } from "./models.ts"
 import { normalizeCommandCodeErrorMessage } from "./overflow.ts"
 import type {
   AssistantMessageEvent,
@@ -113,11 +113,17 @@ export interface ResolveWireWithImageFallbackInput {
   cache: ResponsesImageFallbackCache
 }
 
+function catalogBaseWire(
+  catalogModel: CommandCodeModel | undefined,
+  modelId: string,
+  routing: EndpointOverrides,
+): CommandCodeApi {
+  return catalogModel ? resolveEndpoint(catalogModel, routing) : apiForModelId(modelId)
+}
+
 /** Pick the Provider API wire for this turn, including the image bypass cache. */
 export function resolveWireWithImageFallback(input: ResolveWireWithImageFallbackInput): CommandCodeApi {
-  const base = input.catalogModel
-    ? resolveEndpoint(input.catalogModel, input.routing)
-    : ("openai-completions" as const)
+  const base = catalogBaseWire(input.catalogModel, input.modelId, input.routing)
   if (base !== "openai-responses") return base
   const choice = endpointChoiceForModel(input.modelId, input.routing)
   if (choice !== "auto") return base
@@ -171,7 +177,7 @@ async function forwardStreamAttempt(
   wire: CommandCodeApi,
   options: StreamOptions | undefined,
   catalogModel: CommandCodeModel | undefined,
-): Promise<"done" | "retry" | "forced-error" | "terminal-error"> {
+): Promise<"success" | "incomplete" | "retry" | "forced-error" | "terminal-error"> {
   let lastStatus: number | undefined
   const attemptOptions: StreamOptions = {
     ...deps.buildOptionsForWire(wire, options),
@@ -181,53 +187,71 @@ async function forwardStreamAttempt(
     },
   }
   const hostModel = deps.buildModelForWire(model, catalogModel, wire)
-  let sawTerminal = false
+  const hasImages = contextHasImages(context)
+  const choice = endpointChoiceForModel(model.id, deps.routing())
+
+  const handleResponsesImageFailure = (
+    message: string,
+    errorEvent?: AssistantMessageEvent & { type: "error" },
+  ): "retry" | "forced-error" | undefined => {
+    if (wire !== "openai-responses" || !isResponsesWireImageRejection(message, lastStatus)) {
+      return undefined
+    }
+    if (imageFallbackAllowed(choice, catalogModel, hasImages)) return "retry"
+    if (choice === "responses" && hasImages) {
+      const base =
+        errorEvent?.error ??
+        ({
+          role: "assistant",
+          content: [],
+          api: hostModel.api,
+          provider: hostModel.provider,
+          model: hostModel.id,
+          usage: {
+            input: 0,
+            output: 0,
+            cacheRead: 0,
+            cacheWrite: 0,
+            totalTokens: 0,
+            cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 },
+          },
+          stopReason: "error",
+          timestamp: Date.now(),
+        } as const)
+      output.push({
+        type: "error",
+        reason: "error",
+        error: {
+          ...base,
+          errorMessage: forcedResponsesImageErrorMessage(model.id, message),
+        },
+      })
+      return "forced-error"
+    }
+    return undefined
+  }
+
+  let sawDone = false
   try {
     for await (const event of deps.streamNative(hostModel, context, attemptOptions)) {
       if (event.type === "error") {
         const message = event.error.errorMessage ?? ""
-        const choice = endpointChoiceForModel(model.id, deps.routing())
-        if (
-          wire === "openai-responses" &&
-          imageFallbackAllowed(choice, catalogModel, contextHasImages(context)) &&
-          isResponsesWireImageRejection(message, lastStatus)
-        ) {
-          return "retry"
-        }
-        if (
-          wire === "openai-responses" &&
-          choice === "responses" &&
-          contextHasImages(context) &&
-          isResponsesWireImageRejection(message, lastStatus)
-        ) {
-          output.push({
-            ...event,
-            error: {
-              ...event.error,
-              errorMessage: forcedResponsesImageErrorMessage(model.id, message),
-            },
-          })
-          sawTerminal = true
-          return "forced-error"
-        }
+        const handled = handleResponsesImageFailure(message, event)
+        if (handled === "retry") return "retry"
+        if (handled === "forced-error") return "forced-error"
         output.push(event)
-        sawTerminal = true
         return "terminal-error"
       }
-      if (event.type === "done") sawTerminal = true
+      if (event.type === "done") sawDone = true
       output.push(event)
     }
-    return sawTerminal ? "done" : "done"
+    return sawDone ? "success" : "incomplete"
   } catch (error) {
+    if (options?.signal?.aborted) throw error
     const message = error instanceof Error ? error.message : String(error)
-    const choice = endpointChoiceForModel(model.id, deps.routing())
-    if (
-      wire === "openai-responses" &&
-      imageFallbackAllowed(choice, catalogModel, contextHasImages(context)) &&
-      isResponsesWireImageRejection(message, lastStatus)
-    ) {
-      return "retry"
-    }
+    const handled = handleResponsesImageFailure(message)
+    if (handled === "retry") return "retry"
+    if (handled === "forced-error") return "forced-error"
     throw error
   }
 }
@@ -269,7 +293,7 @@ export function streamWithResponsesImageFallback(
         wire = "openai-completions"
         continue
       }
-      if (outcome === "done" && rememberOnSuccess) {
+      if (outcome === "success" && rememberOnSuccess) {
         deps.cache.rememberSuccessfulFallback(model.id)
       }
       break
@@ -278,10 +302,11 @@ export function streamWithResponsesImageFallback(
 
   run()
     .catch((error: unknown) => {
+      const aborted = options?.signal?.aborted === true
       const message = error instanceof Error ? error.message : String(error)
       output.push({
         type: "error",
-        reason: "error",
+        reason: aborted ? "aborted" : "error",
         error: {
           role: "assistant",
           content: [],
@@ -296,7 +321,7 @@ export function streamWithResponsesImageFallback(
             totalTokens: 0,
             cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 },
           },
-          stopReason: "error",
+          stopReason: aborted ? "aborted" : "error",
           errorMessage: message,
           timestamp: Date.now(),
         },

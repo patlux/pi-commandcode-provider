@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
-import type { CommandCodeModel } from "../src/models.ts"
+import { apiForModelId, type CommandCodeModel } from "../src/models.ts"
 import {
   contextHasImages,
   createResponsesImageFallbackCache,
@@ -113,6 +113,16 @@ describe("responses image fallback", () => {
         cache,
       }),
       "openai-completions",
+    )
+    assert.equal(
+      resolveWireWithImageFallback({
+        catalogModel: undefined,
+        modelId: "claude-sonnet-4-6",
+        routing: {},
+        hasImages: false,
+        cache,
+      }),
+      apiForModelId("claude-sonnet-4-6"),
     )
   })
 
@@ -264,6 +274,119 @@ describe("responses image fallback", () => {
     assert.equal(imageFallbackAllowed("responses", responsesModel, true), false)
     assert.equal(imageFallbackAllowed("auto", responsesModel, false), false)
     assert.equal(imageFallbackAllowed("auto", completionsOnly, true), false)
+  })
+
+  it("does not cache bypass when the fallback stream ends without done", async () => {
+    const cache = createResponsesImageFallbackCache()
+    const stream = streamWithResponsesImageFallback(
+      {
+        createStream: createTestEventStream,
+        streamNative: (model) => {
+          const output = createTestEventStream()
+          const run = async () => {
+            if (model.api === "openai-responses") {
+              output.push({
+                type: "error",
+                reason: "error",
+                error: {
+                  role: "assistant",
+                  content: [],
+                  api: model.api,
+                  provider: model.provider,
+                  model: model.id,
+                  usage: {
+                    input: 0,
+                    output: 0,
+                    cacheRead: 0,
+                    cacheWrite: 0,
+                    totalTokens: 0,
+                    cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 },
+                  },
+                  stopReason: "error",
+                  errorMessage: "invalid_request_error on input.content.type",
+                  timestamp: Date.now(),
+                },
+              })
+            }
+            output.end()
+          }
+          void run()
+          return output
+        },
+        resolveCatalogModel: () => responsesModel,
+        routing: () => ({}),
+        cache,
+        buildModelForWire: (model, _catalog, wire) => ({ ...model, api: wire }),
+        buildOptionsForWire: (_wire, options) => options,
+      },
+      makeModel({ id: responsesModel.id }),
+      makeContext({
+        messages: [{ role: "user", content: [{ type: "image_url", image_url: { url: "x" } }] }],
+      }),
+    )
+    await collectEvents(stream)
+    assert.equal(cache.shouldBypassResponses(responsesModel.id), false)
+  })
+
+  it("surfaces forced Responses guidance when the native stream throws", async () => {
+    const stream = streamWithResponsesImageFallback(
+      {
+        createStream: createTestEventStream,
+        streamNative: (model) => {
+          const output = createTestEventStream()
+          output[Symbol.asyncIterator] = async function* () {
+            throw new Error("invalid_request_error param input.content.type")
+            yield* []
+          }
+          return output
+        },
+        resolveCatalogModel: () => responsesModel,
+        routing: () => ({ [responsesModel.id]: "responses" }),
+        cache: createResponsesImageFallbackCache(),
+        buildModelForWire: (model, _catalog, wire) => ({ ...model, api: wire }),
+        buildOptionsForWire: (_wire, options) => options,
+      },
+      makeModel({ id: responsesModel.id }),
+      makeContext({
+        messages: [{ role: "user", content: [{ type: "image_url", image_url: { url: "x" } }] }],
+      }),
+    )
+    const events = await collectEvents(stream)
+    const error = events.at(-1)
+    assert.equal(error?.type, "error")
+    if (error?.type === "error") {
+      assert.match(error.error.errorMessage ?? "", /Use \/commandcode-endpoint/)
+    }
+  })
+
+  it("records aborted iterators with reason aborted", async () => {
+    const controller = new AbortController()
+    controller.abort()
+    const stream = streamWithResponsesImageFallback(
+      {
+        createStream: createTestEventStream,
+        streamNative: () => {
+          const output = createTestEventStream()
+          output[Symbol.asyncIterator] = async function* () {
+            throw new DOMException("The operation was aborted", "AbortError")
+            yield* []
+          }
+          return output
+        },
+        resolveCatalogModel: () => responsesModel,
+        routing: () => ({}),
+        cache: createResponsesImageFallbackCache(),
+        buildModelForWire: (model, _catalog, wire) => ({ ...model, api: wire }),
+        buildOptionsForWire: (_wire, options) => options,
+      },
+      makeModel({ id: responsesModel.id }),
+      makeContext(),
+      { signal: controller.signal },
+    )
+    const events = await collectEvents(stream)
+    const error = events.at(-1)
+    assert.equal(error?.type, "error")
+    if (error?.type === "error") assert.equal(error.reason, "aborted")
   })
 
   it("classifies retryable stream error events", () => {
