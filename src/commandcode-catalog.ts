@@ -1,4 +1,4 @@
-export const COMMAND_CODE_CLI_VERSION = "1.96.2"
+export const COMMAND_CODE_CLI_VERSION = "1.99.0"
 
 export type CommandCodeInputType = "text" | "image"
 export type CommandCodeReasoningEffort =
@@ -11,7 +11,7 @@ export type CommandCodeReasoningEffort =
   | "max"
 
 /**
- * Generated from command-code@1.96.2 by `npm run sync:commandcode-catalog`.
+ * Generated from command-code@1.99.0 by `npm run sync:commandcode-catalog`.
  * Do not edit manually.
  */
 export const MODEL_INPUT_MODALITIES: Readonly<Record<string, readonly CommandCodeInputType[]>> = {
@@ -57,12 +57,9 @@ export const MODEL_INPUT_MODALITIES: Readonly<Record<string, readonly CommandCod
   "gpt-6.3-astra": ["text", "image"],
   "meta/muse-ember": ["text", "image"],
   "meta/muse-ember-1.1": ["text", "image"],
-  "meta/muse-ember-1.1:free": ["text", "image"],
   "meta/muse-spark-1.1": ["text", "image"],
   "meta/muse-spark-1.2": ["text", "image"],
-  "meta/muse-spark-1.2-contributor": ["text", "image"],
   "meta/muse-spark-1.3": ["text", "image"],
-  "meta/muse-spark-1.3-contributor": ["text", "image"],
   "meta/muse-spark-open": ["text", "image"],
   "meta/muse-wonder-1.0": ["text", "image"],
   "minimax/minimax-m3.1-flash": ["text", "image"],
@@ -159,12 +156,9 @@ export const MODEL_REASONING: Readonly<Record<string, true>> = {
   "meituan/LongCat-2.0": true,
   "meta/muse-ember": true,
   "meta/muse-ember-1.1": true,
-  "meta/muse-ember-1.1:free": true,
   "meta/muse-spark-1.1": true,
   "meta/muse-spark-1.2": true,
-  "meta/muse-spark-1.2-contributor": true,
   "meta/muse-spark-1.3": true,
-  "meta/muse-spark-1.3-contributor": true,
   "meta/muse-spark-open": true,
   "meta/muse-wonder-1.0": true,
   "minimax/minimax-m3.1-flash": true,
@@ -269,12 +263,9 @@ export const MODEL_EFFORTS: Readonly<Record<string, readonly CommandCodeReasonin
   "inclusionai/ling-3.1-flash-1019": ["low", "medium", "high"],
   "meta/muse-ember": ["low", "medium", "high", "xhigh", "max"],
   "meta/muse-ember-1.1": ["low", "medium", "high", "xhigh", "max"],
-  "meta/muse-ember-1.1:free": ["low", "medium", "high", "xhigh", "max"],
   "meta/muse-spark-1.1": ["low", "medium", "high", "xhigh"],
   "meta/muse-spark-1.2": ["low", "medium", "high", "xhigh"],
-  "meta/muse-spark-1.2-contributor": ["low", "medium", "high", "xhigh"],
   "meta/muse-spark-1.3": ["low", "medium", "high", "xhigh", "max"],
-  "meta/muse-spark-1.3-contributor": ["low", "medium", "high", "xhigh"],
   "meta/muse-spark-open": ["low", "medium", "high"],
   "meta/muse-wonder-1.0": ["low", "medium", "high", "xhigh"],
   "minimax/minimax-m3.1-flash": ["low", "medium", "high", "xhigh", "max"],

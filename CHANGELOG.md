@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Refresh the capability snapshot to `command-code@1.99.0`. Remove the retired `meta/muse-ember-1.1:free`, `meta/muse-spark-1.2-contributor`, and `meta/muse-spark-1.3-contributor` entries from the catalog snapshot. Other model capabilities and endpoint routing are unchanged.
+- Remove the retired `meta/muse-spark-1.2-contributor` and `meta/muse-spark-1.3-contributor` pricing entries and verify display pricing against the official page for all 113 advertised models. No rates changed.
+
 ## 0.8.10 - 2026-12-15
 
 - Refresh the capability snapshot to `command-code@1.96.2`. Crux Alpha gains image input, reasoning and selectable efforts. MiMo V2.6 Flash, Pro and Pro UltraSpeed gain reasoning controls. Flint 1.1 replaces Flint 1.0; MiniMax M4, SubQ Savant 1.4 and Inkling 2 Small also gain image and reasoning metadata. GPT-6.3 Astra, Muse Ember 1.1 and the SubQ Savant free variant gain image input and reasoning controls. Endpoint routing is unchanged. ([#240](https://github.com/patlux/pi-commandcode-provider/pull/240), [#241](https://github.com/patlux/pi-commandcode-provider/pull/241), [#245](https://github.com/patlux/pi-commandcode-provider/pull/245), [#247](https://github.com/patlux/pi-commandcode-provider/pull/247))

@@ -21,7 +21,7 @@ export interface TemporaryPricing {
 }
 
 export const PRICING_SOURCE_URL = "https://commandcode.ai/docs/resources/pricing-limits"
-export const PRICING_LAST_VERIFIED = "2026-12-15"
+export const PRICING_LAST_VERIFIED = "2026-12-17"
 
 export const ZERO_MODEL_COST: CommandCodeModelCost = {
   input: 0,
@@ -225,18 +225,6 @@ export const MODEL_COSTS: Readonly<Record<string, CommandCodeModelCost>> = {
   "meta/muse-ember": { input: 0.1, output: 0.5, cacheRead: 0.004, cacheWrite: 0 },
   "meta/muse-ember-1.1": { input: 0.07, output: 0.35, cacheRead: 0.002, cacheWrite: 0 },
   "subquadratic/subq-savant-1.4": { input: 0.1, output: 0.5, cacheRead: 0.01, cacheWrite: 0 },
-  "meta/muse-spark-1.2-contributor": {
-    input: 0.1,
-    output: 0.2,
-    cacheRead: 0.002,
-    cacheWrite: 0,
-  },
-  "meta/muse-spark-1.3-contributor": {
-    input: 0.1,
-    output: 0.2,
-    cacheRead: 0.002,
-    cacheWrite: 0,
-  },
 
   // Anthropic
   "claude-sonnet-5-5": { input: 2, output: 10, cacheRead: 0.1, cacheWrite: 2.5 },

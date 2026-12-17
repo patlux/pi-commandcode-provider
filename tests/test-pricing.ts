@@ -252,12 +252,7 @@ describe("MODEL_COSTS pricing overlay", () => {
       cacheRead: 0.07,
       cacheWrite: 0,
     })
-    assertCost("meta/muse-spark-1.2-contributor", {
-      input: 0.1,
-      output: 0.2,
-      cacheRead: 0.002,
-      cacheWrite: 0,
-    })
+    assert.equal(MODEL_COSTS["meta/muse-spark-1.2-contributor"], undefined)
   })
 
   it("uses reviewed rates for the November catalog additions", () => {
@@ -435,12 +430,7 @@ describe("MODEL_COSTS pricing overlay", () => {
       cacheWrite: 0,
     })
     assertCost("meta/muse-spark-1.3", { input: 1.25, output: 4.25, cacheRead: 0.15, cacheWrite: 0 })
-    assertCost("meta/muse-spark-1.3-contributor", {
-      input: 0.1,
-      output: 0.2,
-      cacheRead: 0.002,
-      cacheWrite: 0,
-    })
+    assert.equal(MODEL_COSTS["meta/muse-spark-1.3-contributor"], undefined)
     assertCost("deepseek/deepseek-v4-flash-vision-exp", {
       input: 0.15,
       output: 0.6,
@@ -540,7 +530,7 @@ describe("MODEL_COSTS pricing overlay", () => {
 
   it("tracks pricing provenance", () => {
     assert.equal(PRICING_SOURCE_URL, "https://commandcode.ai/docs/resources/pricing-limits")
-    assert.equal(PRICING_LAST_VERIFIED, "2026-12-15")
+    assert.equal(PRICING_LAST_VERIFIED, "2026-12-17")
   })
 
   it("fails once temporary pricing needs review", () => {
