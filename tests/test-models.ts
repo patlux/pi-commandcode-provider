@@ -277,11 +277,11 @@ describe("commandCodeModelsFromApiResponse()", () => {
     assert.equal(models[0]?.maxTokens, 131_072)
   })
 
-  it("uses the refreshed GPT-6.3 Astra, Muse Ember and SubQ promo metadata", () => {
+  it("uses the refreshed GPT-6.3 Astra, Muse Ember and SubQ metadata", () => {
     for (const [id, efforts] of [
       ["gpt-6.3-astra", ["low", "medium", "high", "xhigh", "max"]],
       ["meta/muse-ember-1.1", ["low", "medium", "high", "xhigh", "max"]],
-      ["subquadratic/subq-savant-1.4:free", ["low", "high", "max"]],
+      ["subquadratic/subq-savant-1.4", ["low", "high", "max"]],
     ] as const) {
       assert.deepEqual(inputModalitiesForModel(id), ["text", "image"])
       assert.equal(MODEL_REASONING[id], true)
@@ -289,6 +289,14 @@ describe("commandCodeModelsFromApiResponse()", () => {
     }
     assert.equal(MODEL_INPUT_MODALITIES["stealth/tinsel-alpha:free"], undefined)
     assert.equal(MODEL_REASONING["stealth/tinsel-alpha:free"], undefined)
+  })
+
+  it("advertises vision and reasoning for Mistral 5 Flash and Nano", () => {
+    for (const id of ["mistral/mistral-5-flash", "mistral/mistral-5-nano"]) {
+      assert.deepEqual(inputModalitiesForModel(id), ["text", "image"])
+      assert.equal(MODEL_REASONING[id], true)
+      assert.deepEqual(thinkingMetadataForModel(id)?.thinking?.efforts, ["low", "high", "max"])
+    }
   })
 
   it("advertises reasoning controls for Crux Alpha and MiMo V2.6 models", () => {
