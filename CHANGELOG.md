@@ -1,12 +1,16 @@
 # Changelog
 
-## Unreleased
+## 0.8.11 - 2026-12-18
 
-- Send stable Command Code session identifiers on every Provider API request. Enable pi session-affinity headers on Chat Completions and Anthropic Messages, stop forcing `openai-nosession` on Responses (which omitted `session-id`), and set `CommandCode-Session-Id` from the pi session when affinity headers are dropped (for example during compaction with `cacheRetention: "none"`). The same header is merged into compat-registry `streamSimple` options so sibling extensions that bypass `before_provider_headers` still send a session id. Required for GOAT, Pro, and Max accounts before Command Code enforces `400 session_id_required` on 2026-12-23 00:00 UTC.
+- Send `CommandCode-Session-Id` on Provider API Chat Completions, Responses and Messages requests. Keep the active conversation ID through compaction and use a temporary ID for early calls from sibling extensions when no other usable ID is available. Command Code requires the header for GOAT, Pro and Max accounts starting December 23 at 00:00 UTC. ([#252](https://github.com/patlux/pi-commandcode-provider/issues/252), [#253](https://github.com/patlux/pi-commandcode-provider/pull/253))
+- Refresh capability metadata to `command-code@1.100.0`. Mistral 5 Flash and Nano gain image input and reasoning controls. Remove the delisted Muse Spark 1.2 and 1.3 contributor variants from the capability and pricing snapshots. ([#254](https://github.com/patlux/pi-commandcode-provider/pull/254))
+- Remove the expired SubQ Savant 1.4 free tier; paid rates are unchanged. Track the Crux Alpha free preview cutoff of December 22 at 00:00 UTC. Add the published Mistral 5 Flash and Nano rates and reverify display pricing for all 114 advertised models. ([#254](https://github.com/patlux/pi-commandcode-provider/pull/254))
+- Update the compatibility smoke test for the Oh My Pi 19 model-list display name. ([#251](https://github.com/patlux/pi-commandcode-provider/pull/251), [#254](https://github.com/patlux/pi-commandcode-provider/pull/254))
 
-- Refresh capability metadata to `command-code@1.100.0`. Mistral 5 Flash and Nano gain image input and reasoning controls. Remove the delisted Muse Spark 1.2 and 1.3 contributor variants from the capability and pricing snapshots.
-- Remove the expired SubQ Savant 1.4 free tier after it left the public API; paid rates are unchanged. Track the published Crux Alpha free preview cutoff of December 22 at 00:00 UTC. Add the published Mistral 5 Flash and Nano rates and reverify display pricing for all 114 advertised models.
-- Update the compatibility smoke test for the Oh My Pi 19 model-list display name, carrying forward the fix from @sandexzx ([#251](https://github.com/patlux/pi-commandcode-provider/pull/251)).
+### Contributors
+
+- @HerbertGao — implemented the Provider API session ID support and startup regression tests in [#253](https://github.com/patlux/pi-commandcode-provider/pull/253).
+- @sandexzx — contributed the Oh My Pi model-list test fix in [#251](https://github.com/patlux/pi-commandcode-provider/pull/251), carried forward in [#254](https://github.com/patlux/pi-commandcode-provider/pull/254).
 
 ## 0.8.10 - 2026-12-15
 
