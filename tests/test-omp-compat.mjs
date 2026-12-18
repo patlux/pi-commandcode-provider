@@ -323,7 +323,7 @@ try {
   }
   assert.equal(result.code, 0, result.stderr)
   const listOutput = result.stdout || result.stderr
-  assert.match(listOutput, /commandcode/)
+  assert.match(listOutput, /commandcode|command code/i)
   assert.match(listOutput, /deepseek\/deepseek-v4-flash/)
   // The failed flag attempt may already load the extension and fetch the
   // catalog once before the subcommand fallback runs, so only assert that

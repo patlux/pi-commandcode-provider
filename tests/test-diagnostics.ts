@@ -15,9 +15,13 @@ describe("content-free diagnostics", () => {
     assert.equal(priceStatus("unknown/model"), "unknown")
     assert.equal(priceStatus("stealth/glyph-cluster:free"), "known")
   })
-  it("flags the SubQ Savant free estimate at the official 08:00 UTC cutoff", () => {
-    const id = "subquadratic/subq-savant-1.4:free"
-    const cutoff = Date.parse("2026-12-17T08:00:00Z")
+  it("reports expired SubQ Savant free pricing as unknown once delisted", () => {
+    assert.equal(priceStatus("subquadratic/subq-savant-1.4:free"), "unknown")
+    assert.equal(priceStatus("subquadratic/subq-savant-1.4"), "known")
+  })
+  it("flags Crux Alpha free pricing at the official UTC cutoff", () => {
+    const id = "stealth/crux-alpha:free"
+    const cutoff = Date.parse("2026-12-22T00:00:00Z")
     assert.equal(priceStatus(id, cutoff - 1), "known")
     assert.equal(priceStatus(id, cutoff), "review-required")
   })
