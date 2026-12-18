@@ -35,7 +35,11 @@ export function pickCommandCodeSessionId(
   optionsSessionId: string | undefined,
   sessionIdFallback: string | undefined,
 ): string | undefined {
-  return presentCommandCodeSessionId(optionsSessionId) ?? presentCommandCodeSessionId(sessionIdFallback)
+  // Pi's options.sessionId can be a per-request cache key (for example compaction
+  // with cacheRetention "none"). Command Code expects one id per conversation.
+  return (
+    presentCommandCodeSessionId(sessionIdFallback) ?? presentCommandCodeSessionId(optionsSessionId)
+  )
 }
 
 /** Mirror CommandCode-Session-Id into stream options for compat-registry callers. */

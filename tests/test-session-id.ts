@@ -35,10 +35,18 @@ describe("applyCommandCodeSessionHeader", () => {
 })
 
 describe("withCommandCodeSessionHeaders", () => {
-  it("prefers options.sessionId over fallback", () => {
+  it("prefers the stable pi session fallback over ephemeral options.sessionId", () => {
+    const result = withCommandCodeSessionHeaders(
+      { sessionId: "ephemeral-compaction-id" },
+      "stable-pi-session",
+    ) as SessionHeaderStreamOptions
+    assert.equal(result.headers?.[COMMAND_CODE_SESSION_ID_HEADER], "stable-pi-session")
+  })
+
+  it("uses options.sessionId when no pi session fallback exists yet", () => {
     const result = withCommandCodeSessionHeaders(
       { sessionId: "from-options" },
-      "fallback",
+      undefined,
     ) as SessionHeaderStreamOptions
     assert.equal(result.headers?.[COMMAND_CODE_SESSION_ID_HEADER], "from-options")
   })
