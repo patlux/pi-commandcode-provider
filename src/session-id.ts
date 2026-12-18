@@ -23,7 +23,6 @@ export type SessionHeaderStreamOptions = {
   cacheRetention?: string
   /** Matches pi-ai `ProviderHeaders` / `SimpleStreamOptions.headers` (null removes a header). */
   headers?: Record<string, string | null>
-  apiKey?: string
 }
 
 /** Treat empty or whitespace-only ids as absent so compat callers cannot block a fallback. */

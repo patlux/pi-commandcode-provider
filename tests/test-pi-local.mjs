@@ -79,6 +79,8 @@ let providerUpgradeRequired = false
 let modelNotInPlan = false
 let overflowMode = false
 let overflowRequestCount = 0
+/** @type {(string | undefined)[]} */
+let overflowSessionIds = []
 let modelsDelayMs = 0
 let includeRefreshedModel = false
 let includeResponsesModel = false
@@ -310,6 +312,12 @@ const server = createServer((req, res) => {
       Array.isArray(value) ? value.join(", ") : (value ?? ""),
     ]),
   )
+  if (overflowMode) {
+    overflowSessionIds.push(
+      lastRequestHeaders["commandcode-session-id"] ??
+        lastRequestHeaders["CommandCode-Session-Id"],
+    )
+  }
 
   let body = ""
   req.on("data", (chunk) => {
@@ -1740,11 +1748,23 @@ export default async function (pi) {
   console.log("[pi-local] verify overflow normalization and compaction recovery")
   overflowMode = true
   overflowRequestCount = 0
+  overflowSessionIds = []
   const overflowRpc = await runRpcOverflowRecovery()
   assert.equal(overflowRpc.ok, true)
   assert.ok(overflowRpc.requests >= 4)
   assert.equal(overflowRpc.sawCompactionRetry, true, JSON.stringify(overflowRpc))
   assert.equal(overflowRpc.stderrHasSecrets, false)
+  assert.ok(
+    overflowSessionIds.length >= 4,
+    `expected session ids on each overflow request: ${JSON.stringify(overflowSessionIds)}`,
+  )
+  const overflowSessionIdSet = new Set(overflowSessionIds)
+  assert.equal(
+    overflowSessionIdSet.size,
+    1,
+    `overflow recovery should reuse one CommandCode-Session-Id (including compaction summary): ${JSON.stringify(overflowSessionIds)}`,
+  )
+  assert.ok(overflowSessionIds[0], JSON.stringify(overflowSessionIds))
   overflowMode = false
 } finally {
   await new Promise((resolve) => server.close(resolve))

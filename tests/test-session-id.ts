@@ -82,11 +82,13 @@ describe("withCommandCodeSessionHeaders", () => {
   })
 
   it("uses fallback before session tracking is established", () => {
-    const result = withCommandCodeSessionHeaders(
-      { sessionId: "" },
-      "early-fallback",
-    ) as SessionHeaderStreamOptions
-    assert.equal(result.headers?.[COMMAND_CODE_SESSION_ID_HEADER], "early-fallback")
+    for (const blankSessionId of ["", "   "] as const) {
+      const result = withCommandCodeSessionHeaders(
+        { sessionId: blankSessionId },
+        undefined,
+      ) as SessionHeaderStreamOptions
+      assert.equal(result.headers?.[COMMAND_CODE_SESSION_ID_HEADER], undefined)
+    }
   })
 
   it("returns undefined options unchanged without any session id", () => {
