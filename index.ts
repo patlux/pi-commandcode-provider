@@ -71,7 +71,6 @@ import { createCommandCodeTransportRouter } from "./src/transport.ts"
 import {
   type CommandCodeSessionHeaderState,
   noteCommandCodeTrackedPiSessionId,
-  resetCommandCodeSessionHeaderState,
   withCommandCodeSessionHeaders,
 } from "./src/session-id.ts"
 
@@ -284,9 +283,6 @@ export default async function (pi: ExtensionAPI) {
   // Rebind that stale selection to our registered transport before the first turn.
   // Pi conversation id and pre-tracking bootstrap id for compat-registry streams.
   const sessionHeaderState: CommandCodeSessionHeaderState = {}
-  pi.on("session_before_switch", () => {
-    resetCommandCodeSessionHeaderState(sessionHeaderState)
-  })
   pi.on("session_start", async (_event, ctx) => {
     noteCommandCodeTrackedPiSessionId(sessionHeaderState, ctx.sessionManager.getSessionId())
     // Applies the opt-in from the agent settings file and picks up a file

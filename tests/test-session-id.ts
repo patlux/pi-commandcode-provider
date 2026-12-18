@@ -92,6 +92,14 @@ describe("pickCommandCodeSessionId", () => {
     assert.equal(pickCommandCodeSessionId("", state), "bootstrap-2")
   })
 
+  it("keeps the active pi session when a cancelled switch would have cleared tracking", () => {
+    const state: CommandCodeSessionHeaderState = { createBootstrapId: () => "bootstrap-wrong" }
+    noteCommandCodeTrackedPiSessionId(state, "active-pi-session")
+    assert.equal(pickCommandCodeSessionId("", state), "active-pi-session")
+    const merged = withCommandCodeSessionHeaders({ sessionId: "" }, state) as SessionHeaderStreamOptions
+    assert.equal(sessionHeaderValue(merged.headers), "active-pi-session")
+  })
+
   it("keeps an explicit non-empty options.sessionId before tracking exists", () => {
     const state: CommandCodeSessionHeaderState = { createBootstrapId: () => "bootstrap-a" }
     assert.equal(pickCommandCodeSessionId("caller-id", state), "caller-id")
