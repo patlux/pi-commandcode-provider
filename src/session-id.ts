@@ -92,7 +92,7 @@ function trackedPiSessionFallback(fallback: SessionHeaderFallback): string | und
 function bootstrapState(
   fallback: SessionHeaderFallback,
 ): CommandCodeSessionHeaderState | undefined {
-  return typeof fallback === "object" && fallback !== undefined ? fallback : undefined
+  return typeof fallback === "object" && fallback !== null ? fallback : undefined
 }
 
 export function pickCommandCodeSessionId(
