@@ -30,6 +30,7 @@ const EARLY_COMPAT_SIBLING_EXT_PATH = resolve(
   "fixtures",
   "early-compat-sibling-extension.ts",
 )
+const VETO_NEW_SESSION_EXT_PATH = resolve(__dirname, "fixtures", "veto-new-session-extension.ts")
 const TEST_MODEL = "gpt-5.4"
 const CLAUDE_TEST_MODEL = "claude-sonnet-4-6"
 const RESPONSES_TEST_MODEL = "deepseek/deepseek-v4.1-flash-fast"
@@ -1096,6 +1097,134 @@ async function runRpcEarlyCompatSibling(timeoutMs = 60_000) {
   }
 }
 
+async function runRpcCancelledNewSession(timeoutMs = 45_000) {
+  preTrackingCaptureMode = true
+  preTrackingSessionIds = []
+  requestCount = 0
+  const child = spawn(
+    PI_BIN,
+    [
+      "--no-extensions",
+      "--mode",
+      "rpc",
+      "-e",
+      VETO_NEW_SESSION_EXT_PATH,
+      "-e",
+      EXT_PATH,
+      "--provider",
+      "commandcode",
+      "--model",
+      TEST_MODEL,
+    ],
+    {
+      cwd: PROJECT_DIR,
+      env,
+      stdio: ["pipe", "pipe", "pipe"],
+    },
+  )
+
+  const waitForClose = rpcChildCloseWaiter(child)
+  let buffer = ""
+  let stderr = ""
+  const events = []
+  const waiters = []
+
+  const publish = (event) => {
+    events.push(event)
+    for (let index = waiters.length - 1; index >= 0; index -= 1) {
+      const waiter = waiters[index]
+      if (!waiter.predicate(event)) continue
+      waiters.splice(index, 1)
+      clearTimeout(waiter.timer)
+      waiter.resolve(event)
+    }
+  }
+
+  child.stdout.on("data", (chunk) => {
+    buffer += chunk.toString("utf-8")
+    const lines = buffer.split("\n")
+    buffer = lines.pop() ?? ""
+    for (const line of lines) {
+      if (!line.trim()) continue
+      try {
+        publish(JSON.parse(line))
+      } catch {
+        // Ignore non-JSON output.
+      }
+    }
+  })
+  child.stderr.on("data", (chunk) => {
+    stderr += chunk.toString("utf-8")
+  })
+
+  const waitFor = (predicate, fromIndex = 0) =>
+    new Promise((resolve, reject) => {
+      const existing = events.slice(fromIndex).find(predicate)
+      if (existing) {
+        resolve(existing)
+        return
+      }
+      const timer = setTimeout(() => {
+        const index = waiters.findIndex((waiter) => waiter.timer === timer)
+        if (index >= 0) waiters.splice(index, 1)
+        reject(new Error(`cancelled-new-session RPC timeout. stderr: ${stderr.slice(-800)}`))
+      }, timeoutMs)
+      waiters.push({ predicate, resolve, timer })
+    })
+
+  const send = (value) => child.stdin.write(`${JSON.stringify(value)}\n`)
+
+  const getSessionId = async (id) => {
+    const fromIndex = events.length
+    send({ id, type: "get_state" })
+    const response = await waitFor(
+      (event) => event.type === "response" && event.id === id && event.success,
+      fromIndex,
+    )
+    return response.data?.sessionId
+  }
+
+  try {
+    const initialSessionId = await getSessionId("cancel-state-initial")
+    assert.ok(initialSessionId)
+
+    const firstPromptFrom = events.length
+    send({ id: "cancel-prompt-1", type: "prompt", message: "say mock token" })
+    await waitFor(
+      (event) => event.type === "response" && event.id === "cancel-prompt-1" && event.success,
+      firstPromptFrom,
+    )
+    await waitFor((event) => event.type === "agent_end", firstPromptFrom)
+    assert.equal(preTrackingSessionIds.at(-1), initialSessionId)
+
+    const beforeVeto = preTrackingSessionIds.length
+    send({ id: "new-vetoed", type: "new_session" })
+    const vetoResponse = await waitFor(
+      (event) => event.type === "response" && event.id === "new-vetoed" && event.success,
+    )
+    assert.equal(vetoResponse.data?.cancelled, true)
+    assert.equal(preTrackingSessionIds.length, beforeVeto)
+
+    const secondPromptFrom = events.length
+    send({ id: "cancel-prompt-2", type: "prompt", message: "say mock token again" })
+    await waitFor(
+      (event) => event.type === "response" && event.id === "cancel-prompt-2" && event.success,
+      secondPromptFrom,
+    )
+    await waitFor((event) => event.type === "agent_end", secondPromptFrom)
+    assert.equal(await getSessionId("cancel-state-after-veto"), initialSessionId)
+    assert.equal(preTrackingSessionIds.at(-1), initialSessionId)
+
+    return { ok: true, stderr }
+  } catch (error) {
+    return { ok: false, error, stderr, preTrackingSessionIds }
+  } finally {
+    preTrackingCaptureMode = false
+    child.kill()
+    await waitForClose()
+  }
+}
+
 async function runRpcCompatCall(timeoutMs = 30_000) {
   const child = spawn(
     PI_BIN,
@@ -1911,6 +2040,16 @@ export default async function (pi) {
     earlyCompat.error instanceof Error
       ? `${earlyCompat.error.message}\n${earlyCompat.stderr}`
       : JSON.stringify(earlyCompat, null, 2),
+  )
+
+  console.log("[pi-local] vetoed new_session keeps the active pi session id")
+  const cancelledNew = await runRpcCancelledNewSession()
+  assert.equal(
+    cancelledNew.ok,
+    true,
+    cancelledNew.error instanceof Error
+      ? `${cancelledNew.error.message}\n${cancelledNew.stderr}`
+      : JSON.stringify(cancelledNew, null, 2),
   )
 
   console.log("[pi-local] sibling extension streams through the pi-ai compat registry")

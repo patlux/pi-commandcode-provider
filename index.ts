@@ -71,11 +71,14 @@ import { createCommandCodeTransportRouter } from "./src/transport.ts"
 import {
   type CommandCodeSessionHeaderState,
   noteCommandCodeTrackedPiSessionId,
+  resetCommandCodeSessionHeaderState,
   withCommandCodeSessionHeaders,
 } from "./src/session-id.ts"
 
 const COMMAND_CODE_API = "commandcode-custom"
 const COMPAT_SOURCE_ID = "pi-commandcode-provider"
+
+type PiSessionManagerRef = { getSessionId(): string }
 
 type CompatStreamFunction = (
   model: Parameters<typeof streamNativeProvider>[0],
@@ -283,8 +286,14 @@ export default async function (pi: ExtensionAPI) {
   // Rebind that stale selection to our registered transport before the first turn.
   // Pi conversation id and pre-tracking bootstrap id for compat-registry streams.
   const sessionHeaderState: CommandCodeSessionHeaderState = {}
-  pi.on("session_start", async (_event, ctx) => {
+  let sessionManagerRef: PiSessionManagerRef | undefined
+  sessionHeaderState.readPiSessionId = () => sessionManagerRef?.getSessionId()
+  const syncPiSessionFromContext = (ctx: { sessionManager: PiSessionManagerRef }) => {
+    sessionManagerRef = ctx.sessionManager
     noteCommandCodeTrackedPiSessionId(sessionHeaderState, ctx.sessionManager.getSessionId())
+  }
+  pi.on("session_start", async (_event, ctx) => {
+    syncPiSessionFromContext(ctx)
     // Applies the opt-in from the agent settings file and picks up a file
     // changed since the last load.
     await applyHostZdr()
@@ -329,7 +338,7 @@ export default async function (pi: ExtensionAPI) {
     return model ? resolveEndpoint(model, routing) : apiForModelId(modelId)
   }
   pi.on("before_agent_start", (_event, ctx) => {
-    noteCommandCodeTrackedPiSessionId(sessionHeaderState, ctx.sessionManager.getSessionId())
+    syncPiSessionFromContext(ctx)
     if (routingWarning && ctx.model?.provider === "commandcode") {
       ctx.ui.notify(routingWarning, "warning")
     }
@@ -339,7 +348,7 @@ export default async function (pi: ExtensionAPI) {
   // outgoing provider, and measuredStream already merges the header for every
   // Command Code transport call via resolveStreamOptions.
   pi.on("before_provider_headers", (_event, ctx) => {
-    noteCommandCodeTrackedPiSessionId(sessionHeaderState, ctx.sessionManager.getSessionId())
+    syncPiSessionFromContext(ctx)
   })
   // waitForIdle is not a lock: serialize command writes within this host so
   // simultaneous callers cannot overwrite one another's unrelated choices.
@@ -614,6 +623,8 @@ export default async function (pi: ExtensionAPI) {
 
   pi.on("session_shutdown", () => {
     runtime.dispose()
+    sessionManagerRef = undefined
+    resetCommandCodeSessionHeaderState(sessionHeaderState)
   })
 
   await runtime.initialize()

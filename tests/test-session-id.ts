@@ -6,6 +6,7 @@ import {
   noteCommandCodeTrackedPiSessionId,
   pickCommandCodeSessionId,
   resetCommandCodeSessionHeaderState,
+  resolveTrackedPiSessionId,
   withCommandCodeSessionHeaders,
   type CommandCodeSessionHeaderState,
   type SessionHeaderStreamOptions,
@@ -92,11 +93,39 @@ describe("pickCommandCodeSessionId", () => {
     assert.equal(pickCommandCodeSessionId("", state), "bootstrap-2")
   })
 
+  it("prefers the live pi session id over a stale tracked fallback", () => {
+    const state: CommandCodeSessionHeaderState = {
+      trackedPiSessionId: "old-session",
+      bootstrapSessionId: "bootstrap-wrong",
+      readPiSessionId: () => "live-session",
+    }
+    assert.equal(resolveTrackedPiSessionId(state), "live-session")
+    assert.equal(pickCommandCodeSessionId("", state), "live-session")
+    assert.equal(state.bootstrapSessionId, undefined)
+  })
+
+  it("uses a fresh bootstrap after shutdown clears tracking and the live id is unavailable", () => {
+    const state: CommandCodeSessionHeaderState = {
+      trackedPiSessionId: "old-session",
+      readPiSessionId: () => undefined,
+      createBootstrapId: (() => {
+        let count = 0
+        return () => `bootstrap-${(count += 1)}`
+      })(),
+    }
+    resetCommandCodeSessionHeaderState(state)
+    state.readPiSessionId = () => undefined
+    assert.equal(pickCommandCodeSessionId("", state), "bootstrap-1")
+  })
+
   it("keeps the active pi session when a cancelled switch would have cleared tracking", () => {
     const state: CommandCodeSessionHeaderState = { createBootstrapId: () => "bootstrap-wrong" }
     noteCommandCodeTrackedPiSessionId(state, "active-pi-session")
     assert.equal(pickCommandCodeSessionId("", state), "active-pi-session")
-    const merged = withCommandCodeSessionHeaders({ sessionId: "" }, state) as SessionHeaderStreamOptions
+    const merged = withCommandCodeSessionHeaders(
+      { sessionId: "" },
+      state,
+    ) as SessionHeaderStreamOptions
     assert.equal(sessionHeaderValue(merged.headers), "active-pi-session")
   })
 

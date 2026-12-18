@@ -33,6 +33,8 @@ export type CommandCodeSessionHeaderState = {
   bootstrapSessionId?: string
   /** Injectable for tests; defaults to {@link randomUUID}. */
   createBootstrapId?: () => string
+  /** When set, overrides {@link trackedPiSessionId} with the active pi session manager id. */
+  readPiSessionId?: () => string | undefined
 }
 
 /** Treat empty or whitespace-only ids as absent so compat callers cannot block a fallback. */
@@ -66,11 +68,25 @@ function ensurePreTrackingBootstrapSessionId(state: CommandCodeSessionHeaderStat
 
 export type SessionHeaderFallback = string | undefined | CommandCodeSessionHeaderState
 
+export function resolveTrackedPiSessionId(
+  state: CommandCodeSessionHeaderState,
+): string | undefined {
+  const live = presentCommandCodeSessionId(state.readPiSessionId?.())
+  if (live) {
+    if (live !== state.trackedPiSessionId) {
+      state.trackedPiSessionId = live
+      state.bootstrapSessionId = undefined
+    }
+    return live
+  }
+  return presentCommandCodeSessionId(state.trackedPiSessionId)
+}
+
 function trackedPiSessionFallback(fallback: SessionHeaderFallback): string | undefined {
   if (typeof fallback === "string" || fallback === undefined) {
     return presentCommandCodeSessionId(fallback)
   }
-  return presentCommandCodeSessionId(fallback.trackedPiSessionId)
+  return resolveTrackedPiSessionId(fallback)
 }
 
 function bootstrapState(
