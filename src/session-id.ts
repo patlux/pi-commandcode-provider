@@ -19,7 +19,23 @@ export function applyCommandCodeSessionHeader(
 
 export type SessionHeaderStreamOptions = {
   sessionId?: string
-  headers?: Record<string, string>
+  /** Matches pi-ai `ProviderHeaders` / `SimpleStreamOptions.headers` (null removes a header). */
+  headers?: Record<string, string | null>
+  apiKey?: string
+}
+
+/** Treat empty or whitespace-only ids as absent so compat callers cannot block a fallback. */
+export function presentCommandCodeSessionId(sessionId: string | undefined): string | undefined {
+  if (typeof sessionId !== "string") return undefined
+  const trimmed = sessionId.trim()
+  return trimmed.length > 0 ? trimmed : undefined
+}
+
+export function pickCommandCodeSessionId(
+  optionsSessionId: string | undefined,
+  sessionIdFallback: string | undefined,
+): string | undefined {
+  return presentCommandCodeSessionId(optionsSessionId) ?? presentCommandCodeSessionId(sessionIdFallback)
 }
 
 /** Mirror CommandCode-Session-Id into stream options for compat-registry callers. */
@@ -27,7 +43,7 @@ export function withCommandCodeSessionHeaders<O extends SessionHeaderStreamOptio
   options: O,
   sessionIdFallback?: string,
 ): O {
-  const sessionId = options?.sessionId ?? sessionIdFallback
+  const sessionId = pickCommandCodeSessionId(options?.sessionId, sessionIdFallback)
   if (!sessionId) return options
   const headers = { ...(options?.headers ?? {}) }
   applyCommandCodeSessionHeader(headers, sessionId)
