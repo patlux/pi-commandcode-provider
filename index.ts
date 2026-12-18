@@ -68,6 +68,7 @@ import {
 } from "./src/routing.ts"
 import { createCommandCodeUsageProvider, type UsageProvider } from "./src/usage.ts"
 import { createCommandCodeTransportRouter } from "./src/transport.ts"
+import { applyCommandCodeSessionHeader } from "./src/session-id.ts"
 
 const COMMAND_CODE_API = "commandcode-custom"
 const COMPAT_SOURCE_ID = "pi-commandcode-provider"
@@ -163,14 +164,16 @@ type HostModel = NativeModel & { compatConfig?: CommandCodeModelCompat }
  */
 function compatForModel(model: CommandCodeModel): CommandCodeModelCompat {
   if (model.api === "openai-responses") {
+    // Pi's openai-responses default sends session-id; openai-nosession only sends
+    // x-client-request-id, which Command Code does not accept as a session id.
     return {
       supportsDeveloperRole: false,
       supportsLongCacheRetention: false,
-      sessionAffinityFormat: "openai-nosession",
     }
   }
   if (model.api === "anthropic-messages") {
     return {
+      sendSessionAffinityHeaders: true,
       supportsEagerToolInputStreaming: false,
       supportsLongCacheRetention: false,
       supportsCacheControlOnTools: false,
@@ -179,6 +182,7 @@ function compatForModel(model: CommandCodeModel): CommandCodeModelCompat {
     }
   }
   return {
+    sendSessionAffinityHeaders: true,
     supportsStore: false,
     supportsDeveloperRole: false,
     supportsReasoningEffort: MODEL_EFFORTS[model.id] !== undefined,
@@ -318,6 +322,15 @@ export default async function (pi: ExtensionAPI) {
     if (routingWarning && ctx.model?.provider === "commandcode") {
       ctx.ui.notify(routingWarning, "warning")
     }
+  })
+  // Command Code requires a session id on Provider API chat wires. Pi omits
+  // affinity headers when cacheRetention is "none" (compaction/summary turns);
+  // CommandCode-Session-Id covers those requests and any other gap.
+  pi.on("before_provider_headers", (event, ctx) => {
+    if (ctx.model?.provider !== "commandcode") return
+    const sessionId = ctx.sessionManager.getSessionId()
+    if (!sessionId) return
+    applyCommandCodeSessionHeader(event.headers, sessionId)
   })
   // waitForIdle is not a lock: serialize command writes within this host so
   // simultaneous callers cannot overwrite one another's unrelated choices.

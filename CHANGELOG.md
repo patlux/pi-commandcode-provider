@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Send stable Command Code session identifiers on every Provider API request. Enable pi session-affinity headers on Chat Completions and Anthropic Messages, stop forcing `openai-nosession` on Responses (which omitted `session-id`), and set `CommandCode-Session-Id` from the pi session when affinity headers are dropped (for example during compaction with `cacheRetention: "none"`). Required for GOAT, Pro, and Max accounts before Command Code enforces `400 session_id_required` on 2026-12-23 00:00 UTC.
+
 ## 0.8.10 - 2026-12-15
 
 - Refresh the capability snapshot to `command-code@1.96.2`. Crux Alpha gains image input, reasoning and selectable efforts. MiMo V2.6 Flash, Pro and Pro UltraSpeed gain reasoning controls. Flint 1.1 replaces Flint 1.0; MiniMax M4, SubQ Savant 1.4 and Inkling 2 Small also gain image and reasoning metadata. GPT-6.3 Astra, Muse Ember 1.1 and the SubQ Savant free variant gain image input and reasoning controls. Endpoint routing is unchanged. ([#240](https://github.com/patlux/pi-commandcode-provider/pull/240), [#241](https://github.com/patlux/pi-commandcode-provider/pull/241), [#245](https://github.com/patlux/pi-commandcode-provider/pull/245), [#247](https://github.com/patlux/pi-commandcode-provider/pull/247))
