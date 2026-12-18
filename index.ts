@@ -68,9 +68,17 @@ import {
 } from "./src/routing.ts"
 import { createCommandCodeUsageProvider, type UsageProvider } from "./src/usage.ts"
 import { createCommandCodeTransportRouter } from "./src/transport.ts"
+import {
+  type CommandCodeSessionHeaderState,
+  noteCommandCodeTrackedPiSessionId,
+  resetCommandCodeSessionHeaderState,
+  withCommandCodeSessionHeaders,
+} from "./src/session-id.ts"
 
 const COMMAND_CODE_API = "commandcode-custom"
 const COMPAT_SOURCE_ID = "pi-commandcode-provider"
+
+type PiSessionManagerRef = { getSessionId(): string }
 
 type CompatStreamFunction = (
   model: Parameters<typeof streamNativeProvider>[0],
@@ -163,14 +171,16 @@ type HostModel = NativeModel & { compatConfig?: CommandCodeModelCompat }
  */
 function compatForModel(model: CommandCodeModel): CommandCodeModelCompat {
   if (model.api === "openai-responses") {
+    // Pi's openai-responses default sends session-id; openai-nosession only sends
+    // x-client-request-id, which Command Code does not accept as a session id.
     return {
       supportsDeveloperRole: false,
       supportsLongCacheRetention: false,
-      sessionAffinityFormat: "openai-nosession",
     }
   }
   if (model.api === "anthropic-messages") {
     return {
+      sendSessionAffinityHeaders: true,
       supportsEagerToolInputStreaming: false,
       supportsLongCacheRetention: false,
       supportsCacheControlOnTools: false,
@@ -179,6 +189,7 @@ function compatForModel(model: CommandCodeModel): CommandCodeModelCompat {
     }
   }
   return {
+    sendSessionAffinityHeaders: true,
     supportsStore: false,
     supportsDeveloperRole: false,
     supportsReasoningEffort: MODEL_EFFORTS[model.id] !== undefined,
@@ -273,7 +284,16 @@ export default async function (pi: ExtensionAPI) {
   })
   // Hosts may select their built-in Command Code model before loading extensions.
   // Rebind that stale selection to our registered transport before the first turn.
+  // Pi conversation id and pre-tracking bootstrap id for compat-registry streams.
+  const sessionHeaderState: CommandCodeSessionHeaderState = {}
+  let sessionManagerRef: PiSessionManagerRef | undefined
+  sessionHeaderState.readPiSessionId = () => sessionManagerRef?.getSessionId()
+  const syncPiSessionFromContext = (ctx: { sessionManager: PiSessionManagerRef }) => {
+    sessionManagerRef = ctx.sessionManager
+    noteCommandCodeTrackedPiSessionId(sessionHeaderState, ctx.sessionManager.getSessionId())
+  }
   pi.on("session_start", async (_event, ctx) => {
+    syncPiSessionFromContext(ctx)
     // Applies the opt-in from the agent settings file and picks up a file
     // changed since the last load.
     await applyHostZdr()
@@ -289,7 +309,10 @@ export default async function (pi: ExtensionAPI) {
   const modelsCachePath =
     process.env.COMMANDCODE_MODELS_CACHE ?? join(getAgentDir(), "commandcode-models.json")
   const resolveStreamOptions = (options?: Parameters<typeof streamNativeProvider>[2]) =>
-    withResolvedCommandCodeApiKey(options, getConfiguredApiKey())
+    withResolvedCommandCodeApiKey(
+      withCommandCodeSessionHeaders(options, sessionHeaderState),
+      getConfiguredApiKey(),
+    )
   // The host dispatches every Command Code model through one custom api id, so
   // the wire each model answers on is resolved here from the catalog that
   // `createProviderConfig` registered. Unknown ids fall back to the id rule.
@@ -315,9 +338,17 @@ export default async function (pi: ExtensionAPI) {
     return model ? resolveEndpoint(model, routing) : apiForModelId(modelId)
   }
   pi.on("before_agent_start", (_event, ctx) => {
+    syncPiSessionFromContext(ctx)
     if (routingWarning && ctx.model?.provider === "commandcode") {
       ctx.ui.notify(routingWarning, "warning")
     }
+  })
+  // Keep the pi session id fresh for compat-registry streams. Do not inject
+  // CommandCode-Session-Id here: ctx.model is the UI selection, not the routed
+  // outgoing provider, and measuredStream already merges the header for every
+  // Command Code transport call via resolveStreamOptions.
+  pi.on("before_provider_headers", (_event, ctx) => {
+    syncPiSessionFromContext(ctx)
   })
   // waitForIdle is not a lock: serialize command writes within this host so
   // simultaneous callers cannot overwrite one another's unrelated choices.
@@ -592,6 +623,8 @@ export default async function (pi: ExtensionAPI) {
 
   pi.on("session_shutdown", () => {
     runtime.dispose()
+    sessionManagerRef = undefined
+    resetCommandCodeSessionHeaderState(sessionHeaderState)
   })
 
   await runtime.initialize()

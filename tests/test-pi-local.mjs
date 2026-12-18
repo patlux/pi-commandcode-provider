@@ -25,6 +25,12 @@ const __dirname = dirname(fileURLToPath(import.meta.url))
 const PROJECT_DIR = resolve(process.env.COMMANDCODE_TEST_PACKAGE_DIR ?? resolve(__dirname, ".."))
 const EXT_PATH = resolve(PROJECT_DIR, "index.ts")
 const COMPAT_CALLER_EXT_PATH = resolve(__dirname, "fixtures", "compat-caller-extension.ts")
+const EARLY_COMPAT_SIBLING_EXT_PATH = resolve(
+  __dirname,
+  "fixtures",
+  "early-compat-sibling-extension.ts",
+)
+const VETO_NEW_SESSION_EXT_PATH = resolve(__dirname, "fixtures", "veto-new-session-extension.ts")
 const TEST_MODEL = "gpt-5.4"
 const CLAUDE_TEST_MODEL = "claude-sonnet-4-6"
 const RESPONSES_TEST_MODEL = "deepseek/deepseek-v4.1-flash-fast"
@@ -79,6 +85,11 @@ let providerUpgradeRequired = false
 let modelNotInPlan = false
 let overflowMode = false
 let overflowRequestCount = 0
+/** @type {(string | undefined)[]} */
+let overflowSessionIds = []
+let preTrackingCaptureMode = false
+/** @type {string[]} */
+let preTrackingSessionIds = []
 let modelsDelayMs = 0
 let includeRefreshedModel = false
 let includeResponsesModel = false
@@ -310,6 +321,12 @@ const server = createServer((req, res) => {
       Array.isArray(value) ? value.join(", ") : (value ?? ""),
     ]),
   )
+  if (overflowMode) {
+    overflowSessionIds.push(lastRequestHeaders["commandcode-session-id"])
+  }
+  if (preTrackingCaptureMode) {
+    preTrackingSessionIds.push(lastRequestHeaders["commandcode-session-id"] ?? null)
+  }
 
   let body = ""
   req.on("data", (chunk) => {
@@ -429,6 +446,7 @@ const env = {
   COMMAND_CODE_API_KEY: "mock-key",
   CMD_ZDR: "1",
   COMMANDCODE_MODELS_URL: `${apiBase}/provider/v1/models`,
+  COMMANDCODE_TEST_MODEL: TEST_MODEL,
 }
 
 function runPi(args, timeoutOrOptions = 30_000) {
@@ -907,6 +925,301 @@ async function runRpcZdrCommand(timeoutMs = 30_000) {
     assert.match(await command("/commandcode-zdr off"), /off/)
     assert.equal(await nextRequestHeader(), undefined)
   } finally {
+    child.kill()
+    await waitForClose()
+  }
+}
+
+async function runRpcEarlyCompatSibling(timeoutMs = 60_000) {
+  preTrackingCaptureMode = true
+  preTrackingSessionIds = []
+  requestCount = 0
+  const child = spawn(
+    PI_BIN,
+    [
+      "--no-extensions",
+      "--mode",
+      "rpc",
+      "-e",
+      EARLY_COMPAT_SIBLING_EXT_PATH,
+      "-e",
+      EXT_PATH,
+      "--provider",
+      "commandcode",
+      "--model",
+      TEST_MODEL,
+    ],
+    {
+      cwd: PROJECT_DIR,
+      env,
+      stdio: ["pipe", "pipe", "pipe"],
+    },
+  )
+
+  const waitForClose = rpcChildCloseWaiter(child)
+  let buffer = ""
+  let stderr = ""
+  const events = []
+  const waiters = []
+
+  const publish = (event) => {
+    events.push(event)
+    for (let index = waiters.length - 1; index >= 0; index -= 1) {
+      const waiter = waiters[index]
+      if (!waiter.predicate(event)) continue
+      waiters.splice(index, 1)
+      clearTimeout(waiter.timer)
+      waiter.resolve(event)
+    }
+  }
+
+  child.stdout.on("data", (chunk) => {
+    buffer += chunk.toString("utf-8")
+    const lines = buffer.split("\n")
+    buffer = lines.pop() ?? ""
+    for (const line of lines) {
+      if (!line.trim()) continue
+      try {
+        publish(JSON.parse(line))
+      } catch {
+        // Ignore non-JSON output.
+      }
+    }
+  })
+  child.stderr.on("data", (chunk) => {
+    stderr += chunk.toString("utf-8")
+  })
+
+  const waitFor = (predicate, fromIndex = 0) =>
+    new Promise((resolve, reject) => {
+      const existing = events.slice(fromIndex).find(predicate)
+      if (existing) {
+        resolve(existing)
+        return
+      }
+      const timer = setTimeout(() => {
+        const index = waiters.findIndex((waiter) => waiter.timer === timer)
+        if (index >= 0) waiters.splice(index, 1)
+        reject(new Error(`early-compat RPC timeout. stderr: ${stderr.slice(-800)}`))
+      }, timeoutMs)
+      waiters.push({ predicate, resolve, timer })
+    })
+
+  const send = (value) => child.stdin.write(`${JSON.stringify(value)}\n`)
+
+  const waitCapturedSessionIds = (count, fromLength = 0) =>
+    new Promise((resolve, reject) => {
+      const deadline = Date.now() + timeoutMs
+      const tick = () => {
+        const observed = preTrackingSessionIds.slice(fromLength).filter(Boolean).length
+        if (observed >= count) {
+          resolve()
+          return
+        }
+        if (Date.now() > deadline) {
+          reject(
+            new Error(
+              `expected ${count} captured session ids from ${fromLength}, got ${observed}: ${JSON.stringify(preTrackingSessionIds)}; stderr: ${stderr.slice(-800)}`,
+            ),
+          )
+          return
+        }
+        setTimeout(tick, 25)
+      }
+      tick()
+    })
+
+  const getSessionId = async (id) => {
+    const fromIndex = events.length
+    send({ id, type: "get_state" })
+    const response = await waitFor(
+      (event) => event.type === "response" && event.id === id && event.success,
+      fromIndex,
+    )
+    return response.data?.sessionId
+  }
+
+  try {
+    await waitCapturedSessionIds(2)
+    assert.equal(preTrackingSessionIds.length, 2, JSON.stringify(preTrackingSessionIds))
+    assert.equal(preTrackingSessionIds[0], preTrackingSessionIds[1])
+
+    const firstPiSessionId = await getSessionId("state-initial")
+    assert.ok(firstPiSessionId)
+    assert.notEqual(preTrackingSessionIds[0], firstPiSessionId)
+
+    const capturedBeforePrompt = preTrackingSessionIds.length
+    const firstPromptFrom = events.length
+    send({ id: "tracked-prompt", type: "prompt", message: "say mock token" })
+    await waitFor(
+      (event) => event.type === "response" && event.id === "tracked-prompt" && event.success,
+      firstPromptFrom,
+    )
+    await waitFor((event) => event.type === "agent_end", firstPromptFrom)
+    assert.ok(preTrackingSessionIds.length >= capturedBeforePrompt + 1)
+    assert.equal(preTrackingSessionIds.at(-1), firstPiSessionId)
+
+    const beforeNewSession = preTrackingSessionIds.length
+    send({ id: "new", type: "new_session" })
+    await waitFor((event) => event.type === "response" && event.id === "new" && event.success)
+    await waitCapturedSessionIds(2, beforeNewSession)
+
+    assert.equal(preTrackingSessionIds.length, beforeNewSession + 2)
+    const secondBootstrapA = preTrackingSessionIds[beforeNewSession]
+    const secondBootstrapB = preTrackingSessionIds[beforeNewSession + 1]
+    assert.equal(secondBootstrapA, secondBootstrapB)
+    assert.notEqual(secondBootstrapA, preTrackingSessionIds[0])
+    assert.notEqual(secondBootstrapA, firstPiSessionId)
+
+    const secondPiSessionId = await getSessionId("state-after-new")
+    assert.ok(secondPiSessionId)
+    assert.notEqual(secondPiSessionId, firstPiSessionId)
+    assert.notEqual(secondBootstrapA, secondPiSessionId)
+
+    const capturedBeforeSecondPrompt = preTrackingSessionIds.length
+    const secondPromptFrom = events.length
+    send({ id: "tracked-prompt-2", type: "prompt", message: "say mock token again" })
+    await waitFor(
+      (event) => event.type === "response" && event.id === "tracked-prompt-2" && event.success,
+      secondPromptFrom,
+    )
+    await waitFor((event) => event.type === "agent_end", secondPromptFrom)
+    await waitCapturedSessionIds(1, capturedBeforeSecondPrompt)
+    assert.equal(preTrackingSessionIds.at(-1), secondPiSessionId)
+
+    return { ok: true, stderr }
+  } catch (error) {
+    return { ok: false, error, stderr, preTrackingSessionIds }
+  } finally {
+    preTrackingCaptureMode = false
+    child.kill()
+    await waitForClose()
+  }
+}
+
+async function runRpcCancelledNewSession(timeoutMs = 45_000) {
+  preTrackingCaptureMode = true
+  preTrackingSessionIds = []
+  requestCount = 0
+  const child = spawn(
+    PI_BIN,
+    [
+      "--no-extensions",
+      "--mode",
+      "rpc",
+      "-e",
+      VETO_NEW_SESSION_EXT_PATH,
+      "-e",
+      EXT_PATH,
+      "--provider",
+      "commandcode",
+      "--model",
+      TEST_MODEL,
+    ],
+    {
+      cwd: PROJECT_DIR,
+      env,
+      stdio: ["pipe", "pipe", "pipe"],
+    },
+  )
+
+  const waitForClose = rpcChildCloseWaiter(child)
+  let buffer = ""
+  let stderr = ""
+  const events = []
+  const waiters = []
+
+  const publish = (event) => {
+    events.push(event)
+    for (let index = waiters.length - 1; index >= 0; index -= 1) {
+      const waiter = waiters[index]
+      if (!waiter.predicate(event)) continue
+      waiters.splice(index, 1)
+      clearTimeout(waiter.timer)
+      waiter.resolve(event)
+    }
+  }
+
+  child.stdout.on("data", (chunk) => {
+    buffer += chunk.toString("utf-8")
+    const lines = buffer.split("\n")
+    buffer = lines.pop() ?? ""
+    for (const line of lines) {
+      if (!line.trim()) continue
+      try {
+        publish(JSON.parse(line))
+      } catch {
+        // Ignore non-JSON output.
+      }
+    }
+  })
+  child.stderr.on("data", (chunk) => {
+    stderr += chunk.toString("utf-8")
+  })
+
+  const waitFor = (predicate, fromIndex = 0) =>
+    new Promise((resolve, reject) => {
+      const existing = events.slice(fromIndex).find(predicate)
+      if (existing) {
+        resolve(existing)
+        return
+      }
+      const timer = setTimeout(() => {
+        const index = waiters.findIndex((waiter) => waiter.timer === timer)
+        if (index >= 0) waiters.splice(index, 1)
+        reject(new Error(`cancelled-new-session RPC timeout. stderr: ${stderr.slice(-800)}`))
+      }, timeoutMs)
+      waiters.push({ predicate, resolve, timer })
+    })
+
+  const send = (value) => child.stdin.write(`${JSON.stringify(value)}\n`)
+
+  const getSessionId = async (id) => {
+    const fromIndex = events.length
+    send({ id, type: "get_state" })
+    const response = await waitFor(
+      (event) => event.type === "response" && event.id === id && event.success,
+      fromIndex,
+    )
+    return response.data?.sessionId
+  }
+
+  try {
+    const initialSessionId = await getSessionId("cancel-state-initial")
+    assert.ok(initialSessionId)
+
+    const firstPromptFrom = events.length
+    send({ id: "cancel-prompt-1", type: "prompt", message: "say mock token" })
+    await waitFor(
+      (event) => event.type === "response" && event.id === "cancel-prompt-1" && event.success,
+      firstPromptFrom,
+    )
+    await waitFor((event) => event.type === "agent_end", firstPromptFrom)
+    assert.equal(preTrackingSessionIds.at(-1), initialSessionId)
+
+    const beforeVeto = preTrackingSessionIds.length
+    send({ id: "new-vetoed", type: "new_session" })
+    const vetoResponse = await waitFor(
+      (event) => event.type === "response" && event.id === "new-vetoed" && event.success,
+    )
+    assert.equal(vetoResponse.data?.cancelled, true)
+    assert.equal(preTrackingSessionIds.length, beforeVeto)
+
+    const secondPromptFrom = events.length
+    send({ id: "cancel-prompt-2", type: "prompt", message: "say mock token again" })
+    await waitFor(
+      (event) => event.type === "response" && event.id === "cancel-prompt-2" && event.success,
+      secondPromptFrom,
+    )
+    await waitFor((event) => event.type === "agent_end", secondPromptFrom)
+    assert.equal(await getSessionId("cancel-state-after-veto"), initialSessionId)
+    assert.equal(preTrackingSessionIds.at(-1), initialSessionId)
+
+    return { ok: true, stderr }
+  } catch (error) {
+    return { ok: false, error, stderr, preTrackingSessionIds }
+  } finally {
+    preTrackingCaptureMode = false
     child.kill()
     await waitForClose()
   }
@@ -1719,6 +2032,26 @@ export default async function (pi) {
     JSON.stringify(imageContent),
   )
 
+  console.log("[pi-local] early sibling compat calls use bootstrap then tracked session ids")
+  const earlyCompat = await runRpcEarlyCompatSibling()
+  assert.equal(
+    earlyCompat.ok,
+    true,
+    earlyCompat.error instanceof Error
+      ? `${earlyCompat.error.message}\n${earlyCompat.stderr}`
+      : JSON.stringify(earlyCompat, null, 2),
+  )
+
+  console.log("[pi-local] vetoed new_session keeps the active pi session id")
+  const cancelledNew = await runRpcCancelledNewSession()
+  assert.equal(
+    cancelledNew.ok,
+    true,
+    cancelledNew.error instanceof Error
+      ? `${cancelledNew.error.message}\n${cancelledNew.stderr}`
+      : JSON.stringify(cancelledNew, null, 2),
+  )
+
   console.log("[pi-local] sibling extension streams through the pi-ai compat registry")
   requestCount = 0
   const compatCall = await runRpcCompatCall()
@@ -1730,15 +2063,32 @@ export default async function (pi) {
       lastRequestHeaders.authorization.startsWith("Bearer "),
     "compat call should send a bearer Authorization header",
   )
+  const compatSessionId = lastRequestHeaders["commandcode-session-id"]
+  assert.ok(
+    compatSessionId,
+    `compat registry stream should send CommandCode-Session-Id: ${JSON.stringify(lastRequestHeaders)}`,
+  )
 
   console.log("[pi-local] verify overflow normalization and compaction recovery")
   overflowMode = true
   overflowRequestCount = 0
+  overflowSessionIds = []
   const overflowRpc = await runRpcOverflowRecovery()
   assert.equal(overflowRpc.ok, true)
   assert.ok(overflowRpc.requests >= 4)
   assert.equal(overflowRpc.sawCompactionRetry, true, JSON.stringify(overflowRpc))
   assert.equal(overflowRpc.stderrHasSecrets, false)
+  assert.ok(
+    overflowSessionIds.length >= 4,
+    `expected session ids on each overflow request: ${JSON.stringify(overflowSessionIds)}`,
+  )
+  const overflowSessionIdSet = new Set(overflowSessionIds)
+  assert.equal(
+    overflowSessionIdSet.size,
+    1,
+    `overflow recovery should reuse one CommandCode-Session-Id (including compaction summary): ${JSON.stringify(overflowSessionIds)}`,
+  )
+  assert.ok(overflowSessionIds[0], JSON.stringify(overflowSessionIds))
   overflowMode = false
 } finally {
   await new Promise((resolve) => server.close(resolve))
