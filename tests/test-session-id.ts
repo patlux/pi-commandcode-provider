@@ -3,8 +3,11 @@ import { describe, it } from "node:test"
 import {
   COMMAND_CODE_SESSION_ID_HEADER,
   applyCommandCodeSessionHeader,
+  noteCommandCodeTrackedPiSessionId,
   pickCommandCodeSessionId,
+  resetCommandCodeSessionHeaderState,
   withCommandCodeSessionHeaders,
+  type CommandCodeSessionHeaderState,
   type SessionHeaderStreamOptions,
 } from "../src/session-id.ts"
 
@@ -13,6 +16,16 @@ function hasCommandCodeSessionIdHeader(
 ): boolean {
   if (!headers) return false
   return Object.keys(headers).some((key) => key.toLowerCase() === "commandcode-session-id")
+}
+
+function sessionHeaderValue(
+  headers: Record<string, string | null> | undefined,
+): string | undefined {
+  if (!headers) return undefined
+  for (const [key, value] of Object.entries(headers)) {
+    if (key.toLowerCase() === "commandcode-session-id" && value) return value
+  }
+  return undefined
 }
 
 describe("applyCommandCodeSessionHeader", () => {
@@ -49,6 +62,40 @@ describe("pickCommandCodeSessionId", () => {
 
   it("uses options.sessionId when it disagrees with a stale fallback outside compaction", () => {
     assert.equal(pickCommandCodeSessionId("new-session", "old-session", "short"), "new-session")
+  })
+
+  it("reuses a bootstrap id across pre-tracking calls with blank options.sessionId", () => {
+    const state: CommandCodeSessionHeaderState = { createBootstrapId: () => "bootstrap-a" }
+    assert.equal(pickCommandCodeSessionId("", state), "bootstrap-a")
+    assert.equal(pickCommandCodeSessionId("   ", state), "bootstrap-a")
+    assert.equal(state.bootstrapSessionId, "bootstrap-a")
+  })
+
+  it("switches to the tracked pi session id and drops the bootstrap", () => {
+    const state: CommandCodeSessionHeaderState = { createBootstrapId: () => "bootstrap-a" }
+    assert.equal(pickCommandCodeSessionId("", state), "bootstrap-a")
+    noteCommandCodeTrackedPiSessionId(state, "real-pi")
+    assert.equal(pickCommandCodeSessionId("", state), "real-pi")
+    assert.equal(state.bootstrapSessionId, undefined)
+  })
+
+  it("issues a fresh bootstrap id after session tracking resets", () => {
+    const state: CommandCodeSessionHeaderState = {
+      createBootstrapId: (() => {
+        let count = 0
+        return () => `bootstrap-${(count += 1)}`
+      })(),
+    }
+    assert.equal(pickCommandCodeSessionId("", state), "bootstrap-1")
+    noteCommandCodeTrackedPiSessionId(state, "real-pi")
+    resetCommandCodeSessionHeaderState(state)
+    assert.equal(pickCommandCodeSessionId("", state), "bootstrap-2")
+  })
+
+  it("keeps an explicit non-empty options.sessionId before tracking exists", () => {
+    const state: CommandCodeSessionHeaderState = { createBootstrapId: () => "bootstrap-a" }
+    assert.equal(pickCommandCodeSessionId("caller-id", state), "caller-id")
+    assert.equal(state.bootstrapSessionId, undefined)
   })
 })
 
@@ -90,6 +137,22 @@ describe("withCommandCodeSessionHeaders", () => {
       ) as SessionHeaderStreamOptions
       assert.equal(hasCommandCodeSessionIdHeader(result.headers), false)
     }
+  })
+
+  it("sets and reuses a bootstrap session header when tracking is not established yet", () => {
+    const state: CommandCodeSessionHeaderState = { createBootstrapId: () => "bootstrap-a" }
+    const options = { sessionId: "" as const, extra: true }
+    const first = withCommandCodeSessionHeaders(options, state) as SessionHeaderStreamOptions & {
+      extra?: boolean
+    }
+    const second = withCommandCodeSessionHeaders(
+      { sessionId: "   " },
+      state,
+    ) as SessionHeaderStreamOptions
+    assert.equal(sessionHeaderValue(first.headers), "bootstrap-a")
+    assert.equal(sessionHeaderValue(second.headers), "bootstrap-a")
+    assert.equal(options.extra, true)
+    assert.equal(Object.hasOwn(options, "headers"), false)
   })
 
   it("returns undefined options unchanged without any session id", () => {

@@ -68,7 +68,12 @@ import {
 } from "./src/routing.ts"
 import { createCommandCodeUsageProvider, type UsageProvider } from "./src/usage.ts"
 import { createCommandCodeTransportRouter } from "./src/transport.ts"
-import { presentCommandCodeSessionId, withCommandCodeSessionHeaders } from "./src/session-id.ts"
+import {
+  type CommandCodeSessionHeaderState,
+  noteCommandCodeTrackedPiSessionId,
+  resetCommandCodeSessionHeaderState,
+  withCommandCodeSessionHeaders,
+} from "./src/session-id.ts"
 
 const COMMAND_CODE_API = "commandcode-custom"
 const COMPAT_SOURCE_ID = "pi-commandcode-provider"
@@ -277,10 +282,13 @@ export default async function (pi: ExtensionAPI) {
   })
   // Hosts may select their built-in Command Code model before loading extensions.
   // Rebind that stale selection to our registered transport before the first turn.
-  // Latest pi session id for compat-registry streams (no before_provider_headers).
-  let trackedPiSessionId: string | undefined
+  // Pi conversation id and pre-tracking bootstrap id for compat-registry streams.
+  const sessionHeaderState: CommandCodeSessionHeaderState = {}
+  pi.on("session_before_switch", () => {
+    resetCommandCodeSessionHeaderState(sessionHeaderState)
+  })
   pi.on("session_start", async (_event, ctx) => {
-    trackedPiSessionId = presentCommandCodeSessionId(ctx.sessionManager.getSessionId())
+    noteCommandCodeTrackedPiSessionId(sessionHeaderState, ctx.sessionManager.getSessionId())
     // Applies the opt-in from the agent settings file and picks up a file
     // changed since the last load.
     await applyHostZdr()
@@ -297,7 +305,7 @@ export default async function (pi: ExtensionAPI) {
     process.env.COMMANDCODE_MODELS_CACHE ?? join(getAgentDir(), "commandcode-models.json")
   const resolveStreamOptions = (options?: Parameters<typeof streamNativeProvider>[2]) =>
     withResolvedCommandCodeApiKey(
-      withCommandCodeSessionHeaders(options, trackedPiSessionId),
+      withCommandCodeSessionHeaders(options, sessionHeaderState),
       getConfiguredApiKey(),
     )
   // The host dispatches every Command Code model through one custom api id, so
@@ -325,8 +333,7 @@ export default async function (pi: ExtensionAPI) {
     return model ? resolveEndpoint(model, routing) : apiForModelId(modelId)
   }
   pi.on("before_agent_start", (_event, ctx) => {
-    const sessionId = presentCommandCodeSessionId(ctx.sessionManager.getSessionId())
-    if (sessionId) trackedPiSessionId = sessionId
+    noteCommandCodeTrackedPiSessionId(sessionHeaderState, ctx.sessionManager.getSessionId())
     if (routingWarning && ctx.model?.provider === "commandcode") {
       ctx.ui.notify(routingWarning, "warning")
     }
@@ -336,8 +343,7 @@ export default async function (pi: ExtensionAPI) {
   // outgoing provider, and measuredStream already merges the header for every
   // Command Code transport call via resolveStreamOptions.
   pi.on("before_provider_headers", (_event, ctx) => {
-    const sessionId = presentCommandCodeSessionId(ctx.sessionManager.getSessionId())
-    if (sessionId) trackedPiSessionId = sessionId
+    noteCommandCodeTrackedPiSessionId(sessionHeaderState, ctx.sessionManager.getSessionId())
   })
   // waitForIdle is not a lock: serialize command writes within this host so
   // simultaneous callers cannot overwrite one another's unrelated choices.
