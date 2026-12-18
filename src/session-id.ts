@@ -19,6 +19,8 @@ export function applyCommandCodeSessionHeader(
 
 export type SessionHeaderStreamOptions = {
   sessionId?: string
+  /** When `"none"`, pi may pass a one-off options.sessionId for cache routing. */
+  cacheRetention?: string
   /** Matches pi-ai `ProviderHeaders` / `SimpleStreamOptions.headers` (null removes a header). */
   headers?: Record<string, string | null>
   apiKey?: string
@@ -34,12 +36,16 @@ export function presentCommandCodeSessionId(sessionId: string | undefined): stri
 export function pickCommandCodeSessionId(
   optionsSessionId: string | undefined,
   sessionIdFallback: string | undefined,
+  cacheRetention?: string,
 ): string | undefined {
-  // Pi's options.sessionId can be a per-request cache key (for example compaction
-  // with cacheRetention "none"). Command Code expects one id per conversation.
-  return (
-    presentCommandCodeSessionId(sessionIdFallback) ?? presentCommandCodeSessionId(optionsSessionId)
-  )
+  const opt = presentCommandCodeSessionId(optionsSessionId)
+  const fb = presentCommandCodeSessionId(sessionIdFallback)
+  if (!opt && !fb) return undefined
+  // Compaction/summary: keep the stable pi session id, not pi's per-request cache key.
+  if (cacheRetention === "none" && fb) return fb
+  // After /new, /resume, or compat calls: options.sessionId can be ahead of a stale fallback.
+  if (opt && fb && opt !== fb) return opt
+  return fb ?? opt
 }
 
 /** Mirror CommandCode-Session-Id into stream options for compat-registry callers. */
@@ -47,7 +53,11 @@ export function withCommandCodeSessionHeaders<O extends SessionHeaderStreamOptio
   options: O,
   sessionIdFallback?: string,
 ): O {
-  const sessionId = pickCommandCodeSessionId(options?.sessionId, sessionIdFallback)
+  const sessionId = pickCommandCodeSessionId(
+    options?.sessionId,
+    sessionIdFallback,
+    options?.cacheRetention,
+  )
   if (!sessionId) return options
   const headers = { ...(options?.headers ?? {}) }
   applyCommandCodeSessionHeader(headers, sessionId)

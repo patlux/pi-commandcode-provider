@@ -68,10 +68,7 @@ import {
 } from "./src/routing.ts"
 import { createCommandCodeUsageProvider, type UsageProvider } from "./src/usage.ts"
 import { createCommandCodeTransportRouter } from "./src/transport.ts"
-import {
-  presentCommandCodeSessionId,
-  withCommandCodeSessionHeaders,
-} from "./src/session-id.ts"
+import { presentCommandCodeSessionId, withCommandCodeSessionHeaders } from "./src/session-id.ts"
 
 const COMMAND_CODE_API = "commandcode-custom"
 const COMPAT_SOURCE_ID = "pi-commandcode-provider"
@@ -328,6 +325,8 @@ export default async function (pi: ExtensionAPI) {
     return model ? resolveEndpoint(model, routing) : apiForModelId(modelId)
   }
   pi.on("before_agent_start", (_event, ctx) => {
+    const sessionId = presentCommandCodeSessionId(ctx.sessionManager.getSessionId())
+    if (sessionId) trackedPiSessionId = sessionId
     if (routingWarning && ctx.model?.provider === "commandcode") {
       ctx.ui.notify(routingWarning, "warning")
     }

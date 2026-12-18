@@ -3,6 +3,7 @@ import { describe, it } from "node:test"
 import {
   COMMAND_CODE_SESSION_ID_HEADER,
   applyCommandCodeSessionHeader,
+  pickCommandCodeSessionId,
   withCommandCodeSessionHeaders,
   type SessionHeaderStreamOptions,
 } from "../src/session-id.ts"
@@ -34,10 +35,26 @@ describe("applyCommandCodeSessionHeader", () => {
   })
 })
 
+describe("pickCommandCodeSessionId", () => {
+  it("uses the fallback on compaction turns with cacheRetention none", () => {
+    assert.equal(
+      pickCommandCodeSessionId("ephemeral", "stable", "none"),
+      "stable",
+    )
+  })
+
+  it("uses options.sessionId when it disagrees with a stale fallback outside compaction", () => {
+    assert.equal(
+      pickCommandCodeSessionId("new-session", "old-session", "short"),
+      "new-session",
+    )
+  })
+})
+
 describe("withCommandCodeSessionHeaders", () => {
   it("prefers the stable pi session fallback over ephemeral options.sessionId", () => {
     const result = withCommandCodeSessionHeaders(
-      { sessionId: "ephemeral-compaction-id" },
+      { sessionId: "ephemeral-compaction-id", cacheRetention: "none" },
       "stable-pi-session",
     ) as SessionHeaderStreamOptions
     assert.equal(result.headers?.[COMMAND_CODE_SESSION_ID_HEADER], "stable-pi-session")
