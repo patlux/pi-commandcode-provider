@@ -32,7 +32,6 @@ const freeModels = new Set([
   "reflection/beam-contributor:free",
   "stealth/crux-alpha:free",
   "stealth/glyph-cluster:free",
-  "subquadratic/subq-savant-1.4:free",
 ])
 
 function assertCost(
@@ -252,12 +251,6 @@ describe("MODEL_COSTS pricing overlay", () => {
       cacheRead: 0.07,
       cacheWrite: 0,
     })
-    assertCost("meta/muse-spark-1.2-contributor", {
-      input: 0.1,
-      output: 0.2,
-      cacheRead: 0.002,
-      cacheWrite: 0,
-    })
   })
 
   it("uses reviewed rates for the November catalog additions", () => {
@@ -320,19 +313,6 @@ describe("MODEL_COSTS pricing overlay", () => {
       cacheRead: 0.002,
       cacheWrite: 0,
     })
-    assertCost("subquadratic/subq-savant-1.4:free", {
-      input: 0,
-      output: 0,
-      cacheRead: 0,
-      cacheWrite: 0,
-    })
-    assert.ok(
-      TEMPORARY_PRICING.some(
-        (pricing) =>
-          pricing.models.includes("subquadratic/subq-savant-1.4:free") &&
-          pricing.expiresAt === "2026-12-17T08:00:00Z",
-      ),
-    )
 
     assertCost("stealth/crux-alpha:free", {
       input: 0,
@@ -341,9 +321,38 @@ describe("MODEL_COSTS pricing overlay", () => {
       cacheWrite: 0,
     })
     assert.ok(
-      !TEMPORARY_PRICING.some((pricing) => pricing.models.includes("stealth/crux-alpha:free")),
-      "the source publishes no fixed expiry for this stealth preview",
+      TEMPORARY_PRICING.some(
+        (pricing) =>
+          pricing.models.includes("stealth/crux-alpha:free") &&
+          pricing.expiresAt === "2026-12-22T00:00:00Z",
+      ),
     )
+  })
+
+  it("uses the published Mistral 5 Flash and Nano rates", () => {
+    assertCost("mistral/mistral-5-flash", {
+      input: 0.21,
+      output: 0.6,
+      cacheRead: 0.025,
+      cacheWrite: 0,
+    })
+    assertCost("mistral/mistral-5-nano", {
+      input: 0.105,
+      output: 0.3,
+      cacheRead: 0.0125,
+      cacheWrite: 0,
+    })
+  })
+
+  it("drops expired SubQ and delisted Muse Spark contributor pricing", () => {
+    for (const id of [
+      "meta/muse-spark-1.2-contributor",
+      "meta/muse-spark-1.3-contributor",
+      "subquadratic/subq-savant-1.4:free",
+    ]) {
+      assert.equal(MODEL_COSTS[id], undefined)
+      assert.ok(!TEMPORARY_PRICING.some((pricing) => pricing.models.includes(id)))
+    }
   })
 
   it("uses the official Inkling 2 Mini rates and drops the retired free model", () => {
@@ -435,12 +444,6 @@ describe("MODEL_COSTS pricing overlay", () => {
       cacheWrite: 0,
     })
     assertCost("meta/muse-spark-1.3", { input: 1.25, output: 4.25, cacheRead: 0.15, cacheWrite: 0 })
-    assertCost("meta/muse-spark-1.3-contributor", {
-      input: 0.1,
-      output: 0.2,
-      cacheRead: 0.002,
-      cacheWrite: 0,
-    })
     assertCost("deepseek/deepseek-v4-flash-vision-exp", {
       input: 0.15,
       output: 0.6,
@@ -540,7 +543,7 @@ describe("MODEL_COSTS pricing overlay", () => {
 
   it("tracks pricing provenance", () => {
     assert.equal(PRICING_SOURCE_URL, "https://commandcode.ai/docs/resources/pricing-limits")
-    assert.equal(PRICING_LAST_VERIFIED, "2026-12-15")
+    assert.equal(PRICING_LAST_VERIFIED, "2026-12-18")
   })
 
   it("fails once temporary pricing needs review", () => {

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Refresh capability metadata to `command-code@1.100.0`. Mistral 5 Flash and Nano gain image input and reasoning controls. Remove the delisted Muse Spark 1.2 and 1.3 contributor variants from the capability and pricing snapshots.
+- Remove the expired SubQ Savant 1.4 free tier after it left the public API; paid rates are unchanged. Track the published Crux Alpha free preview cutoff of December 22 at 00:00 UTC. Add the published Mistral 5 Flash and Nano rates and reverify display pricing for all 114 advertised models.
+- Update the compatibility smoke test for the Oh My Pi 19 model-list display name, carrying forward the fix from @sandexzx ([#251](https://github.com/patlux/pi-commandcode-provider/pull/251)).
+
 ## 0.8.10 - 2026-12-15
 
 - Refresh the capability snapshot to `command-code@1.96.2`. Crux Alpha gains image input, reasoning and selectable efforts. MiMo V2.6 Flash, Pro and Pro UltraSpeed gain reasoning controls. Flint 1.1 replaces Flint 1.0; MiniMax M4, SubQ Savant 1.4 and Inkling 2 Small also gain image and reasoning metadata. GPT-6.3 Astra, Muse Ember 1.1 and the SubQ Savant free variant gain image input and reasoning controls. Endpoint routing is unchanged. ([#240](https://github.com/patlux/pi-commandcode-provider/pull/240), [#241](https://github.com/patlux/pi-commandcode-provider/pull/241), [#245](https://github.com/patlux/pi-commandcode-provider/pull/245), [#247](https://github.com/patlux/pi-commandcode-provider/pull/247))

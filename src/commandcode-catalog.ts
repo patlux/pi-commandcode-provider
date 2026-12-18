@@ -1,4 +1,4 @@
-export const COMMAND_CODE_CLI_VERSION = "1.96.2"
+export const COMMAND_CODE_CLI_VERSION = "1.100.0"
 
 export type CommandCodeInputType = "text" | "image"
 export type CommandCodeReasoningEffort =
@@ -11,7 +11,7 @@ export type CommandCodeReasoningEffort =
   | "max"
 
 /**
- * Generated from command-code@1.96.2 by `npm run sync:commandcode-catalog`.
+ * Generated from command-code@1.100.0 by `npm run sync:commandcode-catalog`.
  * Do not edit manually.
  */
 export const MODEL_INPUT_MODALITIES: Readonly<Record<string, readonly CommandCodeInputType[]>> = {
@@ -57,17 +57,16 @@ export const MODEL_INPUT_MODALITIES: Readonly<Record<string, readonly CommandCod
   "gpt-6.3-astra": ["text", "image"],
   "meta/muse-ember": ["text", "image"],
   "meta/muse-ember-1.1": ["text", "image"],
-  "meta/muse-ember-1.1:free": ["text", "image"],
   "meta/muse-spark-1.1": ["text", "image"],
   "meta/muse-spark-1.2": ["text", "image"],
-  "meta/muse-spark-1.2-contributor": ["text", "image"],
   "meta/muse-spark-1.3": ["text", "image"],
-  "meta/muse-spark-1.3-contributor": ["text", "image"],
   "meta/muse-spark-open": ["text", "image"],
   "meta/muse-wonder-1.0": ["text", "image"],
   "minimax/minimax-m3.1-flash": ["text", "image"],
   "minimax/minimax-m4": ["text", "image"],
   "MiniMaxAI/MiniMax-M3": ["text", "image"],
+  "mistral/mistral-5-flash": ["text", "image"],
+  "mistral/mistral-5-nano": ["text", "image"],
   "mistral/mistral-large-4": ["text", "image"],
   "moonshotai/Kimi-K2.5": ["text", "image"],
   "moonshotai/Kimi-K2.6": ["text", "image"],
@@ -92,7 +91,6 @@ export const MODEL_INPUT_MODALITIES: Readonly<Record<string, readonly CommandCod
   "stepfun/Step-3.7-Flash": ["text", "image"],
   "stepfun/Step-5": ["text", "image"],
   "subquadratic/subq-savant-1.4": ["text", "image"],
-  "subquadratic/subq-savant-1.4:free": ["text", "image"],
   "tencent/hy4": ["text", "image"],
   "tencent/hy4-flash": ["text", "image"],
   "thinkingmachines/inkling": ["text", "image"],
@@ -159,17 +157,16 @@ export const MODEL_REASONING: Readonly<Record<string, true>> = {
   "meituan/LongCat-2.0": true,
   "meta/muse-ember": true,
   "meta/muse-ember-1.1": true,
-  "meta/muse-ember-1.1:free": true,
   "meta/muse-spark-1.1": true,
   "meta/muse-spark-1.2": true,
-  "meta/muse-spark-1.2-contributor": true,
   "meta/muse-spark-1.3": true,
-  "meta/muse-spark-1.3-contributor": true,
   "meta/muse-spark-open": true,
   "meta/muse-wonder-1.0": true,
   "minimax/minimax-m3.1-flash": true,
   "minimax/minimax-m4": true,
   "MiniMaxAI/MiniMax-M3": true,
+  "mistral/mistral-5-flash": true,
+  "mistral/mistral-5-nano": true,
   "mistral/mistral-large-4": true,
   "moonshotai/Kimi-K2.7-Code": true,
   "moonshotai/Kimi-K2.7-Code-Highspeed": true,
@@ -199,7 +196,6 @@ export const MODEL_REASONING: Readonly<Record<string, true>> = {
   "stepfun/Step-3.7-Flash": true,
   "stepfun/Step-5": true,
   "subquadratic/subq-savant-1.4": true,
-  "subquadratic/subq-savant-1.4:free": true,
   "tencent/hy3-paid": true,
   "tencent/hy4": true,
   "tencent/hy4-flash": true,
@@ -269,17 +265,16 @@ export const MODEL_EFFORTS: Readonly<Record<string, readonly CommandCodeReasonin
   "inclusionai/ling-3.1-flash-1019": ["low", "medium", "high"],
   "meta/muse-ember": ["low", "medium", "high", "xhigh", "max"],
   "meta/muse-ember-1.1": ["low", "medium", "high", "xhigh", "max"],
-  "meta/muse-ember-1.1:free": ["low", "medium", "high", "xhigh", "max"],
   "meta/muse-spark-1.1": ["low", "medium", "high", "xhigh"],
   "meta/muse-spark-1.2": ["low", "medium", "high", "xhigh"],
-  "meta/muse-spark-1.2-contributor": ["low", "medium", "high", "xhigh"],
   "meta/muse-spark-1.3": ["low", "medium", "high", "xhigh", "max"],
-  "meta/muse-spark-1.3-contributor": ["low", "medium", "high", "xhigh"],
   "meta/muse-spark-open": ["low", "medium", "high"],
   "meta/muse-wonder-1.0": ["low", "medium", "high", "xhigh"],
   "minimax/minimax-m3.1-flash": ["low", "medium", "high", "xhigh", "max"],
   "minimax/minimax-m4": ["low", "medium", "high", "xhigh", "max"],
   "MiniMaxAI/MiniMax-M3": ["low", "medium", "high"],
+  "mistral/mistral-5-flash": ["low", "high", "max"],
+  "mistral/mistral-5-nano": ["low", "high", "max"],
   "mistral/mistral-large-4": ["low", "medium", "high"],
   "moonshotai/Kimi-K3": ["low", "high", "max"],
   "moonshotai/Kimi-K3.1-Pro": ["low", "high", "max"],
@@ -297,7 +292,6 @@ export const MODEL_EFFORTS: Readonly<Record<string, readonly CommandCodeReasonin
   "stealth/glyph-cluster:free": ["low", "medium", "high", "xhigh"],
   "stepfun/Step-5": ["low", "medium", "high", "xhigh", "max"],
   "subquadratic/subq-savant-1.4": ["low", "high", "max"],
-  "subquadratic/subq-savant-1.4:free": ["low", "high", "max"],
   "tencent/hy4": ["low", "medium", "high"],
   "tencent/hy4-flash": ["off", "high"],
   "tencent/hy4-preview": ["low", "medium", "high"],
