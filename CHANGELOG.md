@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Send stable Command Code session identifiers on every Provider API request. Enable pi session-affinity headers on Chat Completions and Anthropic Messages, stop forcing `openai-nosession` on Responses (which omitted `session-id`), and set `CommandCode-Session-Id` from the pi session when affinity headers are dropped (for example during compaction with `cacheRetention: "none"`). Required for GOAT, Pro, and Max accounts before Command Code enforces `400 session_id_required` on 2026-12-23 00:00 UTC.
+- Send stable Command Code session identifiers on every Provider API request. Enable pi session-affinity headers on Chat Completions and Anthropic Messages, stop forcing `openai-nosession` on Responses (which omitted `session-id`), and set `CommandCode-Session-Id` from the pi session when affinity headers are dropped (for example during compaction with `cacheRetention: "none"`). The same header is merged into compat-registry `streamSimple` options so sibling extensions that bypass `before_provider_headers` still send a session id. Required for GOAT, Pro, and Max accounts before Command Code enforces `400 session_id_required` on 2026-12-23 00:00 UTC.
 
 ## 0.8.10 - 2026-12-15
 

@@ -16,3 +16,21 @@ export function applyCommandCodeSessionHeader(
   if (!sessionId || hasCommandCodeSessionId(headers)) return
   headers[COMMAND_CODE_SESSION_ID_HEADER] = sessionId
 }
+
+export type SessionHeaderStreamOptions = {
+  sessionId?: string
+  headers?: Record<string, string>
+}
+
+/** Mirror CommandCode-Session-Id into stream options for compat-registry callers. */
+export function withCommandCodeSessionHeaders<O extends SessionHeaderStreamOptions | undefined>(
+  options: O,
+  sessionIdFallback?: string,
+): O {
+  const sessionId = options?.sessionId ?? sessionIdFallback
+  if (!sessionId) return options
+  const headers = { ...(options?.headers ?? {}) }
+  applyCommandCodeSessionHeader(headers, sessionId)
+  if (!options) return { headers } as O
+  return { ...options, headers } as O
+}

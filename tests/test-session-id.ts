@@ -1,6 +1,11 @@
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
-import { COMMAND_CODE_SESSION_ID_HEADER, applyCommandCodeSessionHeader } from "../src/session-id.ts"
+import {
+  COMMAND_CODE_SESSION_ID_HEADER,
+  applyCommandCodeSessionHeader,
+  withCommandCodeSessionHeaders,
+  type SessionHeaderStreamOptions,
+} from "../src/session-id.ts"
 
 describe("applyCommandCodeSessionHeader", () => {
   it("sets CommandCode-Session-Id when absent", () => {
@@ -26,5 +31,24 @@ describe("applyCommandCodeSessionHeader", () => {
     const headers: Record<string, string | null> = {}
     applyCommandCodeSessionHeader(headers, "")
     assert.equal(headers[COMMAND_CODE_SESSION_ID_HEADER], undefined)
+  })
+})
+
+describe("withCommandCodeSessionHeaders", () => {
+  it("prefers options.sessionId over fallback", () => {
+    const result = withCommandCodeSessionHeaders(
+      { sessionId: "from-options" },
+      "fallback",
+    ) as SessionHeaderStreamOptions
+    assert.equal(result.headers?.[COMMAND_CODE_SESSION_ID_HEADER], "from-options")
+  })
+
+  it("uses fallback when options omit sessionId", () => {
+    const result = withCommandCodeSessionHeaders({}, "fallback") as SessionHeaderStreamOptions
+    assert.equal(result.headers?.[COMMAND_CODE_SESSION_ID_HEADER], "fallback")
+  })
+
+  it("returns undefined options unchanged without any session id", () => {
+    assert.equal(withCommandCodeSessionHeaders(undefined), undefined)
   })
 })

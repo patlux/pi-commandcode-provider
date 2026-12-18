@@ -1730,6 +1730,12 @@ export default async function (pi) {
       lastRequestHeaders.authorization.startsWith("Bearer "),
     "compat call should send a bearer Authorization header",
   )
+  const compatSessionId =
+    lastRequestHeaders["commandcode-session-id"] ?? lastRequestHeaders["CommandCode-Session-Id"]
+  assert.ok(
+    compatSessionId,
+    `compat registry stream should send CommandCode-Session-Id: ${JSON.stringify(lastRequestHeaders)}`,
+  )
 
   console.log("[pi-local] verify overflow normalization and compaction recovery")
   overflowMode = true
