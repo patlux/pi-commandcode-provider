@@ -8,6 +8,13 @@ import {
   type SessionHeaderStreamOptions,
 } from "../src/session-id.ts"
 
+function hasCommandCodeSessionIdHeader(
+  headers: Record<string, string | null> | undefined,
+): boolean {
+  if (!headers) return false
+  return Object.keys(headers).some((key) => key.toLowerCase() === "commandcode-session-id")
+}
+
 describe("applyCommandCodeSessionHeader", () => {
   it("sets CommandCode-Session-Id when absent", () => {
     const headers: Record<string, string | null> = {}
@@ -37,17 +44,11 @@ describe("applyCommandCodeSessionHeader", () => {
 
 describe("pickCommandCodeSessionId", () => {
   it("uses the fallback on compaction turns with cacheRetention none", () => {
-    assert.equal(
-      pickCommandCodeSessionId("ephemeral", "stable", "none"),
-      "stable",
-    )
+    assert.equal(pickCommandCodeSessionId("ephemeral", "stable", "none"), "stable")
   })
 
   it("uses options.sessionId when it disagrees with a stale fallback outside compaction", () => {
-    assert.equal(
-      pickCommandCodeSessionId("new-session", "old-session", "short"),
-      "new-session",
-    )
+    assert.equal(pickCommandCodeSessionId("new-session", "old-session", "short"), "new-session")
   })
 })
 
@@ -81,13 +82,13 @@ describe("withCommandCodeSessionHeaders", () => {
     assert.equal(result.headers?.[COMMAND_CODE_SESSION_ID_HEADER], "fallback")
   })
 
-  it("uses fallback before session tracking is established", () => {
+  it("omits the session header before session tracking is established when options.sessionId is blank", () => {
     for (const blankSessionId of ["", "   "] as const) {
       const result = withCommandCodeSessionHeaders(
         { sessionId: blankSessionId },
         undefined,
       ) as SessionHeaderStreamOptions
-      assert.equal(result.headers?.[COMMAND_CODE_SESSION_ID_HEADER], undefined)
+      assert.equal(hasCommandCodeSessionIdHeader(result.headers), false)
     }
   })
 

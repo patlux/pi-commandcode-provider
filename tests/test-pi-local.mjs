@@ -313,10 +313,7 @@ const server = createServer((req, res) => {
     ]),
   )
   if (overflowMode) {
-    overflowSessionIds.push(
-      lastRequestHeaders["commandcode-session-id"] ??
-        lastRequestHeaders["CommandCode-Session-Id"],
-    )
+    overflowSessionIds.push(lastRequestHeaders["commandcode-session-id"])
   }
 
   let body = ""
@@ -1738,8 +1735,7 @@ export default async function (pi) {
       lastRequestHeaders.authorization.startsWith("Bearer "),
     "compat call should send a bearer Authorization header",
   )
-  const compatSessionId =
-    lastRequestHeaders["commandcode-session-id"] ?? lastRequestHeaders["CommandCode-Session-Id"]
+  const compatSessionId = lastRequestHeaders["commandcode-session-id"]
   assert.ok(
     compatSessionId,
     `compat registry stream should send CommandCode-Session-Id: ${JSON.stringify(lastRequestHeaders)}`,
