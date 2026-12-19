@@ -1,4 +1,4 @@
-export const COMMAND_CODE_CLI_VERSION = "1.100.0"
+export const COMMAND_CODE_CLI_VERSION = "1.100.1"
 
 export type CommandCodeInputType = "text" | "image"
 export type CommandCodeReasoningEffort =
@@ -11,7 +11,7 @@ export type CommandCodeReasoningEffort =
   | "max"
 
 /**
- * Generated from command-code@1.100.0 by `npm run sync:commandcode-catalog`.
+ * Generated from command-code@1.100.1 by `npm run sync:commandcode-catalog`.
  * Do not edit manually.
  */
 export const MODEL_INPUT_MODALITIES: Readonly<Record<string, readonly CommandCodeInputType[]>> = {
@@ -40,6 +40,7 @@ export const MODEL_INPUT_MODALITIES: Readonly<Record<string, readonly CommandCod
   "google/gemini-4-argon": ["text", "image"],
   "google/gemini-4-carbon": ["text", "image"],
   "google/gemini-4-neon": ["text", "image"],
+  "google/gemini-helium": ["text", "image"],
   "gpt-5.3-codex": ["text", "image"],
   "gpt-5.4": ["text", "image"],
   "gpt-5.4-mini": ["text", "image"],
@@ -137,6 +138,7 @@ export const MODEL_REASONING: Readonly<Record<string, true>> = {
   "google/gemini-4-argon": true,
   "google/gemini-4-carbon": true,
   "google/gemini-4-neon": true,
+  "google/gemini-helium": true,
   "gpt-5.3-codex": true,
   "gpt-5.4": true,
   "gpt-5.4-mini": true,
@@ -246,6 +248,7 @@ export const MODEL_EFFORTS: Readonly<Record<string, readonly CommandCodeReasonin
   "google/gemini-4-argon": ["low", "medium", "high"],
   "google/gemini-4-carbon": ["low", "medium", "high"],
   "google/gemini-4-neon": ["low", "medium", "high", "xhigh"],
+  "google/gemini-helium": ["low", "medium", "high", "xhigh"],
   "gpt-5.3-codex": ["low", "medium", "high", "xhigh"],
   "gpt-5.4": ["low", "medium", "high", "xhigh"],
   "gpt-5.4-mini": ["low", "medium", "high"],
