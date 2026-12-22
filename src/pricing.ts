@@ -21,7 +21,7 @@ export interface TemporaryPricing {
 }
 
 export const PRICING_SOURCE_URL = "https://commandcode.ai/docs/resources/pricing-limits"
-export const PRICING_LAST_VERIFIED = "2026-12-18"
+export const PRICING_LAST_VERIFIED = "2026-12-22"
 
 export const ZERO_MODEL_COST: CommandCodeModelCost = {
   input: 0,
@@ -43,9 +43,7 @@ export const MODEL_COSTS: Readonly<Record<string, CommandCodeModelCost>> = {
   // Free while the free tier lasts; no fixed expiry is published.
   "recursive/flint-v1.1:free": ZERO_MODEL_COST,
   "reflection/beam-contributor:free": ZERO_MODEL_COST,
-  // Dated free promo models (tracked in TEMPORARY_PRICING).
   // Free while the stealth preview lasts; no fixed expiry is published.
-  "stealth/crux-alpha:free": ZERO_MODEL_COST,
   "stealth/glyph-cluster:free": { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
 
   // Open and open-weight models
@@ -226,14 +224,17 @@ export const MODEL_COSTS: Readonly<Record<string, CommandCodeModelCost>> = {
   "meta/muse-ember": { input: 0.1, output: 0.5, cacheRead: 0.004, cacheWrite: 0 },
   "meta/muse-ember-1.1": { input: 0.07, output: 0.35, cacheRead: 0.002, cacheWrite: 0 },
   "subquadratic/subq-savant-1.4": { input: 0.1, output: 0.5, cacheRead: 0.01, cacheWrite: 0 },
+  "subquadratic/subq-savant-1.5": { input: 0.1, output: 0.5, cacheRead: 0.01, cacheWrite: 0 },
 
   // Anthropic
+  "claude-sonnet-5-6": { input: 2, output: 10, cacheRead: 0.1, cacheWrite: 2.5 },
   "claude-sonnet-5-5": { input: 2, output: 10, cacheRead: 0.1, cacheWrite: 2.5 },
   "claude-sonnet-5": { input: 2, output: 10, cacheRead: 0.2, cacheWrite: 2.5 },
   "claude-sonnet-4-6": { input: 3, output: 15, cacheRead: 0.3, cacheWrite: 3.75 },
   "claude-fable-5-2": { input: 8, output: 40, cacheRead: 0.2, cacheWrite: 10 },
   "claude-fable-5-1": { input: 10, output: 50, cacheRead: 0.25, cacheWrite: 12.5 },
   "claude-fable-5": { input: 10, output: 50, cacheRead: 1, cacheWrite: 12.5 },
+  "claude-opus-5-6": { input: 4, output: 20, cacheRead: 0.2, cacheWrite: 5 },
   "claude-opus-5-5": { input: 4, output: 20, cacheRead: 0.2, cacheWrite: 5 },
   "claude-opus-5": { input: 5, output: 25, cacheRead: 0.5, cacheWrite: 6.25 },
   "claude-opus-4-8": { input: 5, output: 25, cacheRead: 0.5, cacheWrite: 6.25 },
@@ -357,6 +358,8 @@ export const MODEL_COSTS: Readonly<Record<string, CommandCodeModelCost>> = {
   "google/gemini-4-neon": { input: 3, output: 15, cacheRead: 0.15, cacheWrite: 0 },
   "google/gemini-4-carbon": { input: 2, output: 10, cacheRead: 0.1, cacheWrite: 0 },
   "google/gemini-4-argon": { input: 2, output: 10, cacheRead: 0.1, cacheWrite: 0 },
+  // The pricing page does not publish a separate cache-write rate for Helium.
+  "google/gemini-helium": { input: 1.5, output: 7.5, cacheRead: 0.075, cacheWrite: 0 },
   "google/gemini-3.8-flash": {
     input: 1.5,
     output: 7.5,
@@ -404,10 +407,4 @@ export const MODEL_COSTS: Readonly<Record<string, CommandCodeModelCost>> = {
 }
 
 // Dated promotions only; remove an entry when the model leaves the API.
-export const TEMPORARY_PRICING: readonly TemporaryPricing[] = [
-  {
-    models: ["stealth/crux-alpha:free"],
-    expiresAt: "2026-12-22T00:00:00Z",
-    description: "Crux Alpha free preview",
-  },
-]
+export const TEMPORARY_PRICING: readonly TemporaryPricing[] = []
