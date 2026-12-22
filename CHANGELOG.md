@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.12 - 2026-12-22
+
+- Refresh the capability snapshot to `command-code@1.100.1`, carrying the automated catalog update from [#256](https://github.com/patlux/pi-commandcode-provider/pull/256). Gemini Helium now advertises image input and selectable reasoning levels in Pi and Oh My Pi. Endpoint routing is unchanged.
+- Add reviewed display prices for Gemini Helium, Claude Sonnet 5.6, Claude Opus 5.6, and SubQ Savant 1.5. The three December 22 arrivals are discoverable from the live Provider API; their image and reasoning capabilities still use conservative defaults until the official CLI catalog lists them. Estimates do not change what Command Code bills.
+- Remove Crux Alpha free preview pricing after its December 22 cutoff and removal from the Provider API. Reverify display pricing for all 117 advertised models.
+
 ## 0.8.11 - 2026-12-18
 
 - Send `CommandCode-Session-Id` on Provider API Chat Completions, Responses and Messages requests. Keep the active conversation ID through compaction and use a temporary ID for early calls from sibling extensions when no other usable ID is available. Command Code requires the header for GOAT, Pro and Max accounts starting December 23 at 00:00 UTC. ([#252](https://github.com/patlux/pi-commandcode-provider/issues/252), [#253](https://github.com/patlux/pi-commandcode-provider/pull/253))

@@ -299,6 +299,30 @@ describe("commandCodeModelsFromApiResponse()", () => {
     }
   })
 
+  it("advertises image input and selectable reasoning for Gemini Helium", () => {
+    const id = "google/gemini-helium"
+    const [model] = commandCodeModelsFromApiResponse({
+      object: "list",
+      data: [
+        {
+          ...API_RESPONSE.data[0],
+          id,
+          name: "Gemini Helium",
+          supported_endpoints: ["/chat/completions", "/responses"],
+        },
+      ],
+    })
+    assert.equal(model?.api, "openai-responses")
+    assert.equal(model.reasoning, true)
+    assert.deepEqual(inputModalitiesForModel(id), ["text", "image"])
+    assert.deepEqual(thinkingMetadataForModel(id)?.thinking?.efforts, [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+    ])
+  })
+
   it("advertises reasoning controls for Crux Alpha and MiMo V2.6 models", () => {
     const crux = "stealth/crux-alpha:free"
     assert.deepEqual(inputModalitiesForModel(crux), ["text", "image"])

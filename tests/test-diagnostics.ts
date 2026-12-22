@@ -19,11 +19,8 @@ describe("content-free diagnostics", () => {
     assert.equal(priceStatus("subquadratic/subq-savant-1.4:free"), "unknown")
     assert.equal(priceStatus("subquadratic/subq-savant-1.4"), "known")
   })
-  it("flags Crux Alpha free pricing at the official UTC cutoff", () => {
-    const id = "stealth/crux-alpha:free"
-    const cutoff = Date.parse("2026-12-22T00:00:00Z")
-    assert.equal(priceStatus(id, cutoff - 1), "known")
-    assert.equal(priceStatus(id, cutoff), "review-required")
+  it("reports Crux Alpha pricing as unknown once the free preview is delisted", () => {
+    assert.equal(priceStatus("stealth/crux-alpha:free"), "unknown")
   })
   it("does not treat inherited object properties as model prices", () => {
     for (const modelId of ["constructor", "__proto__", "toString"])

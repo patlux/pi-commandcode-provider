@@ -30,7 +30,6 @@ const pricingFixture = JSON.parse(await readFile(pricingFixtureUrl, "utf-8")) as
 const freeModels = new Set([
   "recursive/flint-v1.1:free",
   "reflection/beam-contributor:free",
-  "stealth/crux-alpha:free",
   "stealth/glyph-cluster:free",
 ])
 
@@ -295,7 +294,7 @@ describe("MODEL_COSTS pricing overlay", () => {
     )
   })
 
-  it("prices SubQ Savant 1.4, Muse Ember 1.1, and Crux Alpha using the December 2026 catalog", () => {
+  it("prices SubQ Savant 1.4 and Muse Ember 1.1 using the December 2026 catalog", () => {
     assertCost("subquadratic/subq-savant-1.4", {
       input: 0.1,
       output: 0.5,
@@ -313,20 +312,6 @@ describe("MODEL_COSTS pricing overlay", () => {
       cacheRead: 0.002,
       cacheWrite: 0,
     })
-
-    assertCost("stealth/crux-alpha:free", {
-      input: 0,
-      output: 0,
-      cacheRead: 0,
-      cacheWrite: 0,
-    })
-    assert.ok(
-      TEMPORARY_PRICING.some(
-        (pricing) =>
-          pricing.models.includes("stealth/crux-alpha:free") &&
-          pricing.expiresAt === "2026-12-22T00:00:00Z",
-      ),
-    )
   })
 
   it("uses the published Mistral 5 Flash and Nano rates", () => {
@@ -344,10 +329,32 @@ describe("MODEL_COSTS pricing overlay", () => {
     })
   })
 
-  it("drops expired SubQ and delisted Muse Spark contributor pricing", () => {
+  it("uses the published Gemini Helium rates", () => {
+    assertCost("google/gemini-helium", {
+      input: 1.5,
+      output: 7.5,
+      cacheRead: 0.075,
+      cacheWrite: 0,
+    })
+    assert.equal(MODEL_COSTS["google/gemini-helium"]?.tiers, undefined)
+  })
+
+  it("uses the published Claude Sonnet 5.6, Claude Opus 5.6 and SubQ Savant 1.5 rates", () => {
+    assertCost("claude-sonnet-5-6", { input: 2, output: 10, cacheRead: 0.1, cacheWrite: 2.5 })
+    assertCost("claude-opus-5-6", { input: 4, output: 20, cacheRead: 0.2, cacheWrite: 5 })
+    assertCost("subquadratic/subq-savant-1.5", {
+      input: 0.1,
+      output: 0.5,
+      cacheRead: 0.01,
+      cacheWrite: 0,
+    })
+  })
+
+  it("drops the expired free variants and delisted Muse Spark contributor pricing", () => {
     for (const id of [
       "meta/muse-spark-1.2-contributor",
       "meta/muse-spark-1.3-contributor",
+      "stealth/crux-alpha:free",
       "subquadratic/subq-savant-1.4:free",
     ]) {
       assert.equal(MODEL_COSTS[id], undefined)
@@ -543,7 +550,7 @@ describe("MODEL_COSTS pricing overlay", () => {
 
   it("tracks pricing provenance", () => {
     assert.equal(PRICING_SOURCE_URL, "https://commandcode.ai/docs/resources/pricing-limits")
-    assert.equal(PRICING_LAST_VERIFIED, "2026-12-18")
+    assert.equal(PRICING_LAST_VERIFIED, "2026-12-22")
   })
 
   it("fails once temporary pricing needs review", () => {

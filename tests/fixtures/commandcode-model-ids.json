@@ -1,13 +1,15 @@
 {
-  "fetchedAt": "2026-12-18T08:18:06.607Z",
+  "fetchedAt": "2026-12-22T04:25:43.963Z",
   "source": "https://api.commandcode.ai/provider/v1/models",
   "modelIds": [
+    "claude-sonnet-5-6",
     "claude-sonnet-5-5",
     "claude-sonnet-5",
     "claude-sonnet-4-6",
     "claude-fable-5-2",
     "claude-fable-5-1",
     "claude-fable-5",
+    "claude-opus-5-6",
     "claude-opus-5-5",
     "claude-opus-5",
     "claude-opus-4-8",
@@ -79,6 +81,7 @@
     "tencent/hy4",
     "tencent/hy4-flash",
     "tencent/hy4-preview",
+    "google/gemini-helium",
     "google/gemini-4-carbon",
     "google/gemini-4-neon",
     "google/gemini-4-argon",
@@ -98,7 +101,6 @@
     "recursive/flint-v1.1:free",
     "reflection/beam-contributor:free",
     "stealth/glyph-cluster:free",
-    "stealth/crux-alpha:free",
     "inclusionai/ling-3.1-flash",
     "inclusionai/ling-3.1-flash-1019",
     "meta/muse-spark-1.1",
@@ -115,6 +117,7 @@
     "mistral/mistral-5-flash",
     "mistral/mistral-5-nano",
     "amazon/ergo-1.0",
+    "subquadratic/subq-savant-1.5",
     "subquadratic/subq-savant-1.4"
   ]
 }
