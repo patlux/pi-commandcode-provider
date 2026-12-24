@@ -1,9 +1,13 @@
 # Changelog
 
-## Unreleased
+## 0.8.13 - 2026-12-24
 
 - Refresh the capability snapshot to `command-code@1.100.3`. Claude Sonnet 5.6, Claude Opus 5.6, and SubQ Savant 1.5 gain image input and selectable reasoning levels. The CLI no longer lists selectable reasoning levels for Ergo 1.0. ([#258](https://github.com/patlux/pi-commandcode-provider/pull/258))
-- Add reviewed HY4.1 Flash display pricing ($0.07 input, $0.281 output, and $0.003 cache read per million tokens; no separate cache-write rate is published). Restore zero display pricing for the renewed Crux Alpha free preview through January 5, 2027 at 00:00 UTC and reverify display prices for all 119 advertised models.
+- Add reviewed HY4.1 Flash display pricing ($0.07 input, $0.281 output, and $0.003 cache read per million tokens; no separate cache-write rate is published). Restore zero display pricing for the renewed Crux Alpha free preview through January 5, 2027 at 00:00 UTC and reverify display prices for all 119 advertised models. Estimates do not change what Command Code bills. ([#258](https://github.com/patlux/pi-commandcode-provider/pull/258))
+
+### Contributors
+
+- @pierreraby — verified the catalog and pricing changes, updated regression tests, and prepared the release.
 
 ## 0.8.12 - 2026-12-22
 
