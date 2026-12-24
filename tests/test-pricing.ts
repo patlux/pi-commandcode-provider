@@ -31,6 +31,7 @@ const freeModels = new Set([
   "recursive/flint-v1.1:free",
   "reflection/beam-contributor:free",
   "stealth/glyph-cluster:free",
+  "stealth/crux-alpha:free",
 ])
 
 function assertCost(
@@ -350,11 +351,27 @@ describe("MODEL_COSTS pricing overlay", () => {
     })
   })
 
-  it("drops the expired free variants and delisted Muse Spark contributor pricing", () => {
+  it("uses the published HY4.1 Flash rates without a separate cache-write estimate", () => {
+    assertCost("tencent/hy4.1-flash", {
+      input: 0.07,
+      output: 0.281,
+      cacheRead: 0.003,
+      cacheWrite: 0,
+    })
+    assert.equal(MODEL_COSTS["tencent/hy4.1-flash"]?.tiers, undefined)
+  })
+
+  it("tracks the renewed Crux Alpha free preview through its published cutoff", () => {
+    const id = "stealth/crux-alpha:free"
+    assertCost(id, { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 })
+    const promo = TEMPORARY_PRICING.find(({ models }) => models.includes(id))
+    assert.equal(promo?.expiresAt, "2027-01-05T00:00:00Z")
+  })
+
+  it("drops the expired SubQ free variant and delisted Muse Spark contributor pricing", () => {
     for (const id of [
       "meta/muse-spark-1.2-contributor",
       "meta/muse-spark-1.3-contributor",
-      "stealth/crux-alpha:free",
       "subquadratic/subq-savant-1.4:free",
     ]) {
       assert.equal(MODEL_COSTS[id], undefined)
@@ -550,7 +567,7 @@ describe("MODEL_COSTS pricing overlay", () => {
 
   it("tracks pricing provenance", () => {
     assert.equal(PRICING_SOURCE_URL, "https://commandcode.ai/docs/resources/pricing-limits")
-    assert.equal(PRICING_LAST_VERIFIED, "2026-12-22")
+    assert.equal(PRICING_LAST_VERIFIED, "2026-12-24")
   })
 
   it("fails once temporary pricing needs review", () => {

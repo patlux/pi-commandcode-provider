@@ -299,6 +299,18 @@ describe("commandCodeModelsFromApiResponse()", () => {
     }
   })
 
+  it("advertises image input and reasoning for Claude 5.6 and SubQ Savant 1.5", () => {
+    for (const [id, efforts] of [
+      ["claude-sonnet-5-6", ["low", "medium", "high", "xhigh", "max"]],
+      ["claude-opus-5-6", ["low", "medium", "high", "xhigh", "max"]],
+      ["subquadratic/subq-savant-1.5", ["low", "high", "max"]],
+    ] as const) {
+      assert.deepEqual(inputModalitiesForModel(id), ["text", "image"], id)
+      assert.equal(MODEL_REASONING[id], true, id)
+      assert.deepEqual(thinkingMetadataForModel(id)?.thinking?.efforts, efforts, id)
+    }
+  })
+
   it("advertises image input and selectable reasoning for Gemini Helium", () => {
     const id = "google/gemini-helium"
     const [model] = commandCodeModelsFromApiResponse({
