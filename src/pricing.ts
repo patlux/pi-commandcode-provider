@@ -21,7 +21,7 @@ export interface TemporaryPricing {
 }
 
 export const PRICING_SOURCE_URL = "https://commandcode.ai/docs/resources/pricing-limits"
-export const PRICING_LAST_VERIFIED = "2026-12-22"
+export const PRICING_LAST_VERIFIED = "2026-12-24"
 
 export const ZERO_MODEL_COST: CommandCodeModelCost = {
   input: 0,
@@ -45,6 +45,8 @@ export const MODEL_COSTS: Readonly<Record<string, CommandCodeModelCost>> = {
   "reflection/beam-contributor:free": ZERO_MODEL_COST,
   // Free while the stealth preview lasts; no fixed expiry is published.
   "stealth/glyph-cluster:free": { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+  // Dated free preview; see TEMPORARY_PRICING.
+  "stealth/crux-alpha:free": ZERO_MODEL_COST,
 
   // Open and open-weight models
   // Keep the last published cache-write estimate pending confirmation; the current page omits it.
@@ -58,6 +60,8 @@ export const MODEL_COSTS: Readonly<Record<string, CommandCodeModelCost>> = {
   "tencent/hy3-paid": { input: 0.14, output: 0.58, cacheRead: 0.035, cacheWrite: 0 },
   "tencent/hy4": { input: 0.834, output: 2.501, cacheRead: 0.042, cacheWrite: 0 },
   "tencent/hy4-flash": { input: 0.07, output: 0.281, cacheRead: 0.003, cacheWrite: 0 },
+  // The pricing page does not publish a separate cache-write rate for HY4.1 Flash.
+  "tencent/hy4.1-flash": { input: 0.07, output: 0.281, cacheRead: 0.003, cacheWrite: 0 },
   "tencent/hy4-preview": { input: 0.834, output: 2.501, cacheRead: 0.042, cacheWrite: 0 },
   "moonshotai/Kimi-K3.1-Pro": { input: 2, output: 10, cacheRead: 0.2, cacheWrite: 0 },
   "moonshotai/Kimi-K3": { input: 3, output: 15, cacheRead: 0.3, cacheWrite: 0 },
@@ -407,4 +411,10 @@ export const MODEL_COSTS: Readonly<Record<string, CommandCodeModelCost>> = {
 }
 
 // Dated promotions only; remove an entry when the model leaves the API.
-export const TEMPORARY_PRICING: readonly TemporaryPricing[] = []
+export const TEMPORARY_PRICING: readonly TemporaryPricing[] = [
+  {
+    models: ["stealth/crux-alpha:free"],
+    expiresAt: "2027-01-05T00:00:00Z",
+    description: "Crux Alpha free preview",
+  },
+]

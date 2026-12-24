@@ -19,8 +19,9 @@ describe("content-free diagnostics", () => {
     assert.equal(priceStatus("subquadratic/subq-savant-1.4:free"), "unknown")
     assert.equal(priceStatus("subquadratic/subq-savant-1.4"), "known")
   })
-  it("reports Crux Alpha pricing as unknown once the free preview is delisted", () => {
-    assert.equal(priceStatus("stealth/crux-alpha:free"), "unknown")
+  it("reports pricing as known for the renewed Crux Alpha free preview and HY4.1 Flash", () => {
+    assert.equal(priceStatus("stealth/crux-alpha:free"), "known")
+    assert.equal(priceStatus("tencent/hy4.1-flash"), "known")
   })
   it("does not treat inherited object properties as model prices", () => {
     for (const modelId of ["constructor", "__proto__", "toString"])

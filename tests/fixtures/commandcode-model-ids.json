@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-22T04:25:43.963Z",
+  "fetchedAt": "2026-12-24T14:45:35.419Z",
   "source": "https://api.commandcode.ai/provider/v1/models",
   "modelIds": [
     "claude-sonnet-5-6",
@@ -79,6 +79,7 @@
     "stepfun/Step-3.5-Flash",
     "tencent/hy3-paid",
     "tencent/hy4",
+    "tencent/hy4.1-flash",
     "tencent/hy4-flash",
     "tencent/hy4-preview",
     "google/gemini-helium",
@@ -101,6 +102,7 @@
     "recursive/flint-v1.1:free",
     "reflection/beam-contributor:free",
     "stealth/glyph-cluster:free",
+    "stealth/crux-alpha:free",
     "inclusionai/ling-3.1-flash",
     "inclusionai/ling-3.1-flash-1019",
     "meta/muse-spark-1.1",
