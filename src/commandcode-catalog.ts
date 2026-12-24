@@ -1,4 +1,4 @@
-export const COMMAND_CODE_CLI_VERSION = "1.100.1"
+export const COMMAND_CODE_CLI_VERSION = "1.100.3"
 
 export type CommandCodeInputType = "text" | "image"
 export type CommandCodeReasoningEffort =
@@ -11,7 +11,7 @@ export type CommandCodeReasoningEffort =
   | "max"
 
 /**
- * Generated from command-code@1.100.1 by `npm run sync:commandcode-catalog`.
+ * Generated from command-code@1.100.3 by `npm run sync:commandcode-catalog`.
  * Do not edit manually.
  */
 export const MODEL_INPUT_MODALITIES: Readonly<Record<string, readonly CommandCodeInputType[]>> = {
@@ -24,9 +24,11 @@ export const MODEL_INPUT_MODALITIES: Readonly<Record<string, readonly CommandCod
   "claude-opus-4-8": ["text", "image"],
   "claude-opus-5": ["text", "image"],
   "claude-opus-5-5": ["text", "image"],
+  "claude-opus-5-6": ["text", "image"],
   "claude-sonnet-4-6": ["text", "image"],
   "claude-sonnet-5": ["text", "image"],
   "claude-sonnet-5-5": ["text", "image"],
+  "claude-sonnet-5-6": ["text", "image"],
   "deepseek/deepseek-v4-flash-vision-exp": ["text", "image"],
   "deepseek/deepseek-v4.1-flash": ["text", "image"],
   "deepseek/deepseek-v4.1-flash-fast": ["text", "image"],
@@ -92,6 +94,7 @@ export const MODEL_INPUT_MODALITIES: Readonly<Record<string, readonly CommandCod
   "stepfun/Step-3.7-Flash": ["text", "image"],
   "stepfun/Step-5": ["text", "image"],
   "subquadratic/subq-savant-1.4": ["text", "image"],
+  "subquadratic/subq-savant-1.5": ["text", "image"],
   "tencent/hy4": ["text", "image"],
   "tencent/hy4-flash": ["text", "image"],
   "thinkingmachines/inkling": ["text", "image"],
@@ -119,9 +122,11 @@ export const MODEL_REASONING: Readonly<Record<string, true>> = {
   "claude-opus-4-8": true,
   "claude-opus-5": true,
   "claude-opus-5-5": true,
+  "claude-opus-5-6": true,
   "claude-sonnet-4-6": true,
   "claude-sonnet-5": true,
   "claude-sonnet-5-5": true,
+  "claude-sonnet-5-6": true,
   "deepseek/deepseek-v4-flash": true,
   "deepseek/deepseek-v4-flash-fast": true,
   "deepseek/deepseek-v4-flash-vision-exp": true,
@@ -198,6 +203,7 @@ export const MODEL_REASONING: Readonly<Record<string, true>> = {
   "stepfun/Step-3.7-Flash": true,
   "stepfun/Step-5": true,
   "subquadratic/subq-savant-1.4": true,
+  "subquadratic/subq-savant-1.5": true,
   "tencent/hy3-paid": true,
   "tencent/hy4": true,
   "tencent/hy4-flash": true,
@@ -220,7 +226,6 @@ export const MODEL_REASONING: Readonly<Record<string, true>> = {
 }
 
 export const MODEL_EFFORTS: Readonly<Record<string, readonly CommandCodeReasoningEffort[]>> = {
-  "amazon/ergo-1.0": ["low", "medium", "high", "xhigh", "max"],
   "claude-fable-5": ["low", "medium", "high", "xhigh", "max"],
   "claude-fable-5-1": ["low", "medium", "high", "xhigh", "max"],
   "claude-fable-5-2": ["low", "medium", "high", "xhigh", "max"],
@@ -229,9 +234,11 @@ export const MODEL_EFFORTS: Readonly<Record<string, readonly CommandCodeReasonin
   "claude-opus-4-8": ["low", "medium", "high", "xhigh", "max"],
   "claude-opus-5": ["low", "medium", "high", "xhigh", "max"],
   "claude-opus-5-5": ["low", "medium", "high", "xhigh", "max"],
+  "claude-opus-5-6": ["low", "medium", "high", "xhigh", "max"],
   "claude-sonnet-4-6": ["low", "medium", "high", "xhigh", "max"],
   "claude-sonnet-5": ["low", "medium", "high", "xhigh", "max"],
   "claude-sonnet-5-5": ["low", "medium", "high", "xhigh", "max"],
+  "claude-sonnet-5-6": ["low", "medium", "high", "xhigh", "max"],
   "deepseek/deepseek-v4-flash": ["off", "high", "max"],
   "deepseek/deepseek-v4-flash-fast": ["low", "high", "max"],
   "deepseek/deepseek-v4-flash-vision-exp": ["off", "high", "max"],
@@ -295,6 +302,7 @@ export const MODEL_EFFORTS: Readonly<Record<string, readonly CommandCodeReasonin
   "stealth/glyph-cluster:free": ["low", "medium", "high", "xhigh"],
   "stepfun/Step-5": ["low", "medium", "high", "xhigh", "max"],
   "subquadratic/subq-savant-1.4": ["low", "high", "max"],
+  "subquadratic/subq-savant-1.5": ["low", "high", "max"],
   "tencent/hy4": ["low", "medium", "high"],
   "tencent/hy4-flash": ["off", "high"],
   "tencent/hy4-preview": ["low", "medium", "high"],
