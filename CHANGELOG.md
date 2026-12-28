@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Add reviewed display pricing for the new Provider API model `moonshotai/Kimi-K3.2-Flash` ($0.30 input, $1.20 output, $0.006 cache read, and $0.30 cache write per million tokens). Update `deepseek/deepseek-v4.1-flash-ultrafast` to its lower published rate ($0.375 input, $1.50 output, and $0.0075 cache read per million tokens). Remove the retired `moonshotai/Kimi-K2.6` pricing entry and reverify display prices for all 119 advertised models. Static capability metadata remains at `command-code@1.100.3`, which does not publish metadata for Kimi K3.2 Flash yet, so it keeps conservative text-only, non-reasoning defaults.
+
 ## 0.8.13 - 2026-12-24
 
 - Refresh the capability snapshot to `command-code@1.100.3`. Claude Sonnet 5.6, Claude Opus 5.6, and SubQ Savant 1.5 gain image input and selectable reasoning levels. The CLI no longer lists selectable reasoning levels for Ergo 1.0. ([#258](https://github.com/patlux/pi-commandcode-provider/pull/258))

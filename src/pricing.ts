@@ -21,7 +21,7 @@ export interface TemporaryPricing {
 }
 
 export const PRICING_SOURCE_URL = "https://commandcode.ai/docs/resources/pricing-limits"
-export const PRICING_LAST_VERIFIED = "2026-12-24"
+export const PRICING_LAST_VERIFIED = "2026-12-28"
 
 export const ZERO_MODEL_COST: CommandCodeModelCost = {
   input: 0,
@@ -63,6 +63,12 @@ export const MODEL_COSTS: Readonly<Record<string, CommandCodeModelCost>> = {
   // The pricing page does not publish a separate cache-write rate for HY4.1 Flash.
   "tencent/hy4.1-flash": { input: 0.07, output: 0.281, cacheRead: 0.003, cacheWrite: 0 },
   "tencent/hy4-preview": { input: 0.834, output: 2.501, cacheRead: 0.042, cacheWrite: 0 },
+  "moonshotai/Kimi-K3.2-Flash": {
+    input: 0.3,
+    output: 1.2,
+    cacheRead: 0.006,
+    cacheWrite: 0.3,
+  },
   "moonshotai/Kimi-K3.1-Pro": { input: 2, output: 10, cacheRead: 0.2, cacheWrite: 0 },
   "moonshotai/Kimi-K3": { input: 3, output: 15, cacheRead: 0.3, cacheWrite: 0 },
   "moonshotai/Kimi-K2.7-Code": { input: 0.95, output: 4, cacheRead: 0.19, cacheWrite: 0 },
@@ -72,7 +78,6 @@ export const MODEL_COSTS: Readonly<Record<string, CommandCodeModelCost>> = {
     cacheRead: 0.38,
     cacheWrite: 0,
   },
-  "moonshotai/Kimi-K2.6": { input: 0.95, output: 4, cacheRead: 0.16, cacheWrite: 0 },
   "moonshotai/Kimi-K2.5": { input: 0.6, output: 3, cacheRead: 0.1, cacheWrite: 0 },
   "z-ai/glm-5.3-flash": { input: 0.15, output: 0.5, cacheRead: 0.03, cacheWrite: 0 },
   "z-ai/glm-5.3-flashx": { input: 0.37, output: 1.25, cacheRead: 0.075, cacheWrite: 0 },
@@ -127,9 +132,9 @@ export const MODEL_COSTS: Readonly<Record<string, CommandCodeModelCost>> = {
   },
   // Single published rate; no peak windows and no long-context tier.
   "deepseek/deepseek-v4.1-flash-ultrafast": {
-    input: 1.2,
-    output: 4.8,
-    cacheRead: 0.024,
+    input: 0.375,
+    output: 1.5,
+    cacheRead: 0.0075,
     cacheWrite: 0,
   },
   "Qwen/Qwen4-Max": { input: 1.5, output: 4.5, cacheRead: 0.075, cacheWrite: 1.875 },
