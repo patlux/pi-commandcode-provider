@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-24T14:45:35.419Z",
+  "fetchedAt": "2026-12-28T07:10:08.974Z",
   "source": "https://api.commandcode.ai/provider/v1/models",
   "modelIds": [
     "claude-sonnet-5-6",
@@ -38,11 +38,11 @@
     "deepseek/deepseek-v4.1-flash",
     "deepseek/deepseek-v4.1-flash-fast",
     "deepseek/deepseek-v4.1-flash-ultrafast",
+    "moonshotai/Kimi-K3.2-Flash",
     "moonshotai/Kimi-K3.1-Pro",
     "moonshotai/Kimi-K3",
     "moonshotai/Kimi-K2.7-Code",
     "moonshotai/Kimi-K2.7-Code-Highspeed",
-    "moonshotai/Kimi-K2.6",
     "moonshotai/Kimi-K2.5",
     "z-ai/glm-5.3-flash",
     "z-ai/glm-5.3-flashx",

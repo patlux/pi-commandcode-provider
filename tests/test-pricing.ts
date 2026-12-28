@@ -180,9 +180,9 @@ describe("MODEL_COSTS pricing overlay", () => {
       cacheWrite: 0,
     })
     assertCost("deepseek/deepseek-v4.1-flash-ultrafast", {
-      input: 1.2,
-      output: 4.8,
-      cacheRead: 0.024,
+      input: 0.375,
+      output: 1.5,
+      cacheRead: 0.0075,
       cacheWrite: 0,
     })
     assertCost("stepfun/Step-3.5-Flash", {
@@ -196,6 +196,12 @@ describe("MODEL_COSTS pricing overlay", () => {
       output: 7.5,
       cacheRead: 0.5,
       cacheWrite: 3.13,
+    })
+    assertCost("moonshotai/Kimi-K3.2-Flash", {
+      input: 0.3,
+      output: 1.2,
+      cacheRead: 0.006,
+      cacheWrite: 0.3,
     })
     assertCost("moonshotai/Kimi-K3.1-Pro", {
       input: 2,
@@ -567,7 +573,7 @@ describe("MODEL_COSTS pricing overlay", () => {
 
   it("tracks pricing provenance", () => {
     assert.equal(PRICING_SOURCE_URL, "https://commandcode.ai/docs/resources/pricing-limits")
-    assert.equal(PRICING_LAST_VERIFIED, "2026-12-24")
+    assert.equal(PRICING_LAST_VERIFIED, "2026-12-28")
   })
 
   it("fails once temporary pricing needs review", () => {
