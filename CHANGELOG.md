@@ -1,8 +1,14 @@
 # Changelog
 
-## Unreleased
+## 0.8.14 - 2026-12-28
 
-- Add reviewed display pricing for the new Provider API model `moonshotai/Kimi-K3.2-Flash` ($0.30 input, $1.20 output, $0.006 cache read, and $0.30 cache write per million tokens). Update `deepseek/deepseek-v4.1-flash-ultrafast` to its lower published rate ($0.375 input, $1.50 output, and $0.0075 cache read per million tokens). Remove the retired `moonshotai/Kimi-K2.6` pricing entry and reverify display prices for all 119 advertised models. Static capability metadata remains at `command-code@1.100.3`, which does not publish metadata for Kimi K3.2 Flash yet, so it keeps conservative text-only, non-reasoning defaults.
+- Add display pricing for Kimi K3.2 Flash (`moonshotai/Kimi-K3.2-Flash`): $0.30 input, $1.20 output, $0.006 cache read, and $0.30 cache write per million tokens. Kimi K3.2 Flash is discoverable through the live Provider API, but the `command-code@1.100.3` capability snapshot does not yet list it, so the provider registers it as text-only without reasoning controls. ([#260](https://github.com/patlux/pi-commandcode-provider/pull/260))
+- Lower the displayed rates for DeepSeek V4.1 Flash UltraFast to $0.375 input, $1.50 output, and $0.0075 cache read per million tokens. Remove the retired Kimi K2.6 pricing entry and reverify display prices for all 119 advertised models. These estimates do not change what Command Code bills. ([#260](https://github.com/patlux/pi-commandcode-provider/pull/260))
+
+### Contributors
+
+- @sandexzx — implemented the pricing update and refreshed the regression fixtures and tests in [#260](https://github.com/patlux/pi-commandcode-provider/pull/260).
+- @pierreraby — independently verified the catalog and pricing, ran the compatibility tests, and prepared the release.
 
 ## 0.8.13 - 2026-12-24
 
