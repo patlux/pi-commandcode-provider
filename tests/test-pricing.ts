@@ -180,9 +180,9 @@ describe("MODEL_COSTS pricing overlay", () => {
       cacheWrite: 0,
     })
     assertCost("deepseek/deepseek-v4.1-flash-ultrafast", {
-      input: 0.375,
-      output: 1.5,
-      cacheRead: 0.0075,
+      input: 1.2,
+      output: 4.8,
+      cacheRead: 0.024,
       cacheWrite: 0,
     })
     assertCost("stepfun/Step-3.5-Flash", {
@@ -262,9 +262,9 @@ describe("MODEL_COSTS pricing overlay", () => {
   it("uses reviewed rates for the November catalog additions", () => {
     assertCost("claude-fable-5-2", { input: 8, output: 40, cacheRead: 0.2, cacheWrite: 10 })
     assertCost("google/gemini-4-carbon", {
-      input: 2,
-      output: 10,
-      cacheRead: 0.1,
+      input: 4,
+      output: 20,
+      cacheRead: 0.2,
       cacheWrite: 0,
     })
     assertCost("meta/muse-ember", {
@@ -543,9 +543,9 @@ describe("MODEL_COSTS pricing overlay", () => {
 
   it("uses reviewed rates for the mid-October catalog additions", () => {
     assertCost("google/gemini-4-argon", {
-      input: 2,
-      output: 10,
-      cacheRead: 0.1,
+      input: 4,
+      output: 20,
+      cacheRead: 0.2,
       cacheWrite: 0,
     })
     assertCost("meta/muse-wonder-1.0", { input: 4, output: 20, cacheRead: 0.2, cacheWrite: 0 })
@@ -573,7 +573,7 @@ describe("MODEL_COSTS pricing overlay", () => {
 
   it("tracks pricing provenance", () => {
     assert.equal(PRICING_SOURCE_URL, "https://commandcode.ai/docs/resources/pricing-limits")
-    assert.equal(PRICING_LAST_VERIFIED, "2026-12-28")
+    assert.equal(PRICING_LAST_VERIFIED, "2026-12-31")
   })
 
   it("fails once temporary pricing needs review", () => {

@@ -21,7 +21,7 @@ export interface TemporaryPricing {
 }
 
 export const PRICING_SOURCE_URL = "https://commandcode.ai/docs/resources/pricing-limits"
-export const PRICING_LAST_VERIFIED = "2026-12-28"
+export const PRICING_LAST_VERIFIED = "2026-12-31"
 
 export const ZERO_MODEL_COST: CommandCodeModelCost = {
   input: 0,
@@ -132,9 +132,9 @@ export const MODEL_COSTS: Readonly<Record<string, CommandCodeModelCost>> = {
   },
   // Single published rate; no peak windows and no long-context tier.
   "deepseek/deepseek-v4.1-flash-ultrafast": {
-    input: 0.375,
-    output: 1.5,
-    cacheRead: 0.0075,
+    input: 1.2,
+    output: 4.8,
+    cacheRead: 0.024,
     cacheWrite: 0,
   },
   "Qwen/Qwen4-Max": { input: 1.5, output: 4.5, cacheRead: 0.075, cacheWrite: 1.875 },
@@ -365,8 +365,8 @@ export const MODEL_COSTS: Readonly<Record<string, CommandCodeModelCost>> = {
     cacheWrite: 0.08334,
   },
   "google/gemini-4-neon": { input: 3, output: 15, cacheRead: 0.15, cacheWrite: 0 },
-  "google/gemini-4-carbon": { input: 2, output: 10, cacheRead: 0.1, cacheWrite: 0 },
-  "google/gemini-4-argon": { input: 2, output: 10, cacheRead: 0.1, cacheWrite: 0 },
+  "google/gemini-4-carbon": { input: 4, output: 20, cacheRead: 0.2, cacheWrite: 0 },
+  "google/gemini-4-argon": { input: 4, output: 20, cacheRead: 0.2, cacheWrite: 0 },
   // The pricing page does not publish a separate cache-write rate for Helium.
   "google/gemini-helium": { input: 1.5, output: 7.5, cacheRead: 0.075, cacheWrite: 0 },
   "google/gemini-3.8-flash": {
