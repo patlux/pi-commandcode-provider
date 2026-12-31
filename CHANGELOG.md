@@ -1,9 +1,13 @@
 # Changelog
 
-## Unreleased
+## 0.8.15 - 2026-12-31
 
-- Refresh the capability snapshot to `command-code@1.100.4`. Kimi K3.2 Flash and HY4.1 Flash gain image input and selectable reasoning levels. Remove the retired Kimi K2.6 image capability. Endpoint routing is unchanged.
-- Reverify display pricing for all 119 advertised models and update the published rates for DeepSeek V4.1 Flash UltraFast ($1.20 input, $4.80 output, $0.024 cache read) and Gemini 4 Argon and Carbon ($4 input, $20 output, $0.20 cache read each), per million tokens. These estimates do not change what Command Code bills. ([#207](https://github.com/patlux/pi-commandcode-provider/issues/207))
+- Refresh the capability snapshot to `command-code@1.100.4`. Kimi K3.2 Flash and HY4.1 Flash gain image input and selectable reasoning levels. Remove the retired Kimi K2.6 image capability. Endpoint routing is unchanged. ([#262](https://github.com/patlux/pi-commandcode-provider/pull/262))
+- Reverify display pricing for all 119 advertised models and update the published rates for DeepSeek V4.1 Flash UltraFast ($1.20 input, $4.80 output, $0.024 cache read) and Gemini 4 Argon and Carbon ($4 input, $20 output, $0.20 cache read each), per million tokens. These estimates do not change what Command Code bills. ([#207](https://github.com/patlux/pi-commandcode-provider/issues/207), [#262](https://github.com/patlux/pi-commandcode-provider/pull/262))
+
+### Contributors
+
+- @pierreraby — synced the CLI catalog, verified pricing, updated the regression tests, and prepared the release.
 
 ## 0.8.14 - 2026-12-28
 
