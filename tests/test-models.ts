@@ -311,6 +311,28 @@ describe("commandCodeModelsFromApiResponse()", () => {
     }
   })
 
+  it("advertises Kimi K3.2 Flash and HY4.1 Flash capabilities without changing routing", () => {
+    for (const [id, efforts, endpoints, api] of [
+      [
+        "moonshotai/Kimi-K3.2-Flash",
+        ["low", "medium", "high", "xhigh", "max"],
+        ["/chat/completions", "/responses"],
+        "openai-responses",
+      ],
+      ["tencent/hy4.1-flash", ["off", "high"], ["/chat/completions"], "openai-completions"],
+    ] as const) {
+      const [model] = commandCodeModelsFromApiResponse({
+        object: "list",
+        data: [{ ...API_RESPONSE.data[0], id, supported_endpoints: endpoints }],
+      })
+      assert.equal(model?.api, api, id)
+      assert.equal(model.reasoning, true, id)
+      assert.deepEqual(inputModalitiesForModel(id), ["text", "image"], id)
+      assert.deepEqual(thinkingMetadataForModel(id)?.thinking?.efforts, efforts, id)
+    }
+    assert.equal(MODEL_INPUT_MODALITIES["moonshotai/Kimi-K2.6"], undefined)
+  })
+
   it("advertises image input and selectable reasoning for Gemini Helium", () => {
     const id = "google/gemini-helium"
     const [model] = commandCodeModelsFromApiResponse({
